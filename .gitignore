@@ -1,0 +1,19 @@
+# Signing secrets — never commit
+keystore/
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Build outputs
+.gradle/
+build/
+app/build/
+d2helper/build/
+out/
+release-assets/
+
+# Boot/firmware analysis artifacts (read-only analysis outputs stay local)
+*.img
+*.lz4
+*.tar.md5
