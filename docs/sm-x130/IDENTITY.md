@@ -22,11 +22,11 @@ Kayıt:
 
 | Alan | Değer | Nereden |
 |---|---|---|
-| `uname -r` (full kernel release) | _(bekliyor)_ | yukarıdaki çıktı |
-| `getconf PAGE_SIZE` | _(bekliyor; iddia: 4096)_ | yukarıdaki çıktı |
+| `uname -r` (full kernel release) | `6.12.23-android16-5-abX130XXS2BYL2-4k` ✅ (ekran görüntüsü, 2027-01-01) | RMG Next test ekranı |
+| `getconf PAGE_SIZE` | `4096` ✅ (ekran: arm64-v8a (4K)) | RMG Next test ekranı |
 | `ro.build.fingerprint` | _(bekliyor)_ | yukarıdaki çıktı |
 | `ro.boot.verifiedbootstate` | _(bekliyor)_ | yukarıdaki çıktı |
-| Model / codename | SM-X130 / gta11wifi (iddia) | Ayarlar + getprop |
+| Model / codename | SM-X130 / gta11wifi (kernel string `abX130XXS2BYL2` ile teyitli) | ekran + getprop |
 
 ## Opsiyonel: BYL2 boot.img READ-ONLY analizi
 
@@ -63,3 +63,8 @@ MediaTek MT6789 vendor kernel'ında Samsung'a özgü korumaların durumu
 
 Modül yükleme bloklanır ve belgelenmiş, yayınlanmış bir bypass yoksa:
 **STOP ve rapor.** Brute-force yok, rastgele offset yok.
+
+## GKI kararı (2027-01-01, uname ile kapandı)
+
+Vendor token `android16` + kernel `6.12` → seçim **android16/6.12** (5.10 değil).
+Exact artifact bağlama hâlâ yok: vermagic/modversions bu vendor kernel'da doğrulanmadı.

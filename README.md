@@ -16,8 +16,10 @@ zamanla eklenecek.
 Kapsam ve sınırlar (dürüst liste):
 
 - Hedef: SM-X130 (`gta11wifi`), firmware `X130XXS2BYL2` (CSC TUR),
-  One UI 8.0 / Android 16, iddia edilen kernel family `6.12.23`, 4 KB page.
-  **Exact kernel release henüz bilinmiyor** (`uname -r` bekleniyor).
+  One UI 8.0 / Android 16, kernel `6.12.23-android16-5-abX130XXS2BYL2-4k`
+  (ekran görüntüsüyle teyitli), 4 KB page. Exact profile'a bağlanmış
+  artifact henüz yok; DirtyFrag bu cihazda çöküyor (log bekleniyor),
+  GhostLock sürüm testi ise kernel'in fix altında olduğunu gösterdi.
 - Yöntem (planlanan): mevcut **DirtyFrag (CVE-2026-43284)** backend'i,
   diabl0w KernelSU manager'ı ile. **GhostLock/CVE-2026-43499 ve SamTimer
   yolları kaldırıldı** — bu repoda yoktur, olmayacaktır.
