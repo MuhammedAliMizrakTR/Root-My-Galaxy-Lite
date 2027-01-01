@@ -69,3 +69,36 @@ karşı derle → SHA-256 receipt ile bağla → tek deneme.
 "kesin doğru yol" denemez; ama exploit yüzeyinin açık olduğu artık kanıtlı
 (sürüm: 6.12.23 < fix 6.12.86; DirtyFrag tarafı patch'lenmemiş olsa bile
 zincir bu vendor kernel'da tutmuyor).
+
+## Ek (2027-01-01 akşamı): DirtyFrag SUCCESS + hard freeze → proper ko
+
+Sahip bildirimi: *"DirtyFrag başarılı oluyor ama exploit success, saniyesinde
+cihaz freeze oluyor ve hard crash."* Yani page-cache patch ve köprü `.ko`
+yüklemesi çalışıyor; donma, KernelSU modülünün yüklendiği aşamada. Bu,
+vulnerability kapısının DirtyFrag için **geçildiğini** (exploit primitive
+çalışıyor) ama driver aşamasının bu vendor kernel'da tutmadığını gösterir.
+
+Yapılan:
+
+1. Ultra app + Helper (d2helper) Lite tabanı olarak taşındı, Lite olarak
+   markalandı, güncelleme kanalı bu repoya çevrildi.
+2. `DfPort.x130Firmware` exact BYL2 kimliği + `DfCatalog` X130 dalı eklendi:
+   tek profil, **diabl0w ksud** asset'i.
+3. Proper ko CI'da derlendi (run 53184863970):
+   `ghcr.io/ylarod/ddk-min:android16-6.12-20260828` içinde diabl0w/KernelSU
+   `@76a088c`, `CONFIG_KSU=m CC=clang make KSU_PACKAGE_NAME=me.weishu.kernelsu`.
+   - `artifacts/sm-x130/android16-6.12_kernelsu.ko` — 418856 B,
+     SHA-256 `9e3b301d…a1d84`, vermagic `6.12.76-4k … modversions aarch64`
+   - `app/src/main/assets/df/ksud-x130` — gömülü ko'lu ksud, 4097680 B,
+     SHA-256 `55ec5fc5…596c` (DfCatalog `DF_X130_KSUD_*` pinlendi)
+4. GhostLock (CVE-2026-43499) **B planı** olarak duruyor; SM-X130'a bağlı değil.
+
+Dürüst sınır: ko, DDK android16-6.12 prebuilt kernel'ine (6.12.76) karşı
+derlendi; cihaz kernel'i `6.12.23-android16-5-abX130XXS2BYL2-4k`. ksud manuel
+loader vermagic'i değiştirip sembolleri ismen çözüyor ama struct-layout /
+modversiyon uyumsuzluğu sürerse freeze tekrarlayabilir. Hükmü cihaz testi
+verecek: yeni APK ile tek deneme → sonuç `su -c id` + log.
+
+Freeze tekrarlarsa sıradaki adım: BYL2 boot/vendor_boot'tan target symvers
+çıkarıp ko'yu audit etmek (`kernelsu/tools/audit_module_against_target.py`),
+gerekirse Samsung kernel kaynağına karşı derlemek. Rastgele offset yok.

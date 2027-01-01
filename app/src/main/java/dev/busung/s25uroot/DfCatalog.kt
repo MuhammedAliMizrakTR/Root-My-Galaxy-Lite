@@ -28,8 +28,8 @@ internal object DfCatalog {
      * workflow rewrites SIZE/SHA-256 below from the built artifact.
      */
     const val DF_X130_KSUD_ASSET = "asset://df/ksud-x130"
-    const val DF_X130_KSUD_SIZE = 0L
-    const val DF_X130_KSUD_SHA256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    const val DF_X130_KSUD_SIZE = 4097680L
+    const val DF_X130_KSUD_SHA256 = "55ec5fc59e7d6be0a86f2bf2376bb5b7be237e775f74d5cfc08785ca532c159c"
 
     /**
      * The DirtyFrag native library ships inside this APK (built from the
