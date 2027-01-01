@@ -21,9 +21,16 @@ class ProfileTest(unittest.TestCase):
         bad["status"] = "Verified"
         self.assertTrue(any("Unverified candidate" in e for e in validate(bad)))
 
+    def test_known_kernel_must_be_in_matching_versions(self):
+        bad = copy.deepcopy(self.profile)
+        bad["matching"]["kernelVersions"] = []
+        self.assertTrue(any("matching.kernelVersions" in e for e in validate(bad)))
+
     def test_cannot_enable_without_kernel_release(self):
         bad = copy.deepcopy(self.profile)
         bad["enabled"] = True
+        bad["kernel"]["kernelRelease"] = None
+        bad["device"]["identity"]["unameRelease"] = None
         self.assertTrue(any("kernelRelease is null" in e for e in validate(bad)))
 
     def test_artifact_requires_sha256_and_receipt(self):

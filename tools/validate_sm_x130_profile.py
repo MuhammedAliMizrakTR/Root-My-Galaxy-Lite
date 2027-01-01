@@ -31,6 +31,11 @@ def validate(profile: dict) -> list[str]:
         )
 
     kernel_release = profile.get("kernel", {}).get("kernelRelease")
+    if kernel_release is not None:
+        if kernel_release not in profile.get("matching", {}).get("kernelVersions", []):
+            errors.append("kernel.kernelRelease must be listed in matching.kernelVersions (exact match)")
+        if identity.get("unameRelease") not in (None, kernel_release):
+            errors.append("device.identity.unameRelease must equal kernel.kernelRelease when both are known")
     if kernel_release is None and profile.get("enabled"):
         errors.append("profile must be disabled while kernel.kernelRelease is null (Phase 0/1 incomplete)")
 
