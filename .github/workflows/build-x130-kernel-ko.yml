@@ -1,0 +1,169 @@
+name: Build SM-X130 proper kernel.ko (diabl0w KernelSU + embedded ksud)
+
+# Manual-only. Builds, with the upstream DDK pipeline (diabl0w/KernelSU
+# ddk-lkm.yml + ksud.yml at the pinned commit):
+#   1. android16-6.12_kernelsu.ko — KernelSU LKM for android16/6.12
+#   2. ksud (aarch64) with that exact .ko embedded in bin/aarch64 assets
+# The stock embedded module hard-freezes SM-X130 seconds after a successful
+# DirtyFrag run (owner-reported). These artifacts are UNVERIFIED candidates
+# until a working `su` is observed on hardware. Receipts (SHA-256, vermagic,
+# source commit, DDK image) are generated next to the artifacts.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  KSU_REPO: diabl0w/KernelSU
+  KSU_COMMIT: 76a088c5fbff0ec0e5e2a14372e892c1e06da319
+  DDK_IMAGE: ghcr.io/ylarod/ddk-min:android16-6.12-20260828
+  KMI: android16-6.12
+  TARGET_KERNEL: 6.12.23-android16-5-abX130XXS2BYL2-4k
+
+jobs:
+  build-ko:
+    name: Build kernelsu.ko (DDK android16-6.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/ylarod/ddk-min:android16-6.12-20260828
+      options: --privileged
+    steps:
+      - name: Checkout diabl0w/KernelSU (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.KSU_REPO }}
+          ref: ${{ env.KSU_COMMIT }}
+
+      - name: Build kernelsu.ko
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
+          cd kernel
+          CONFIG_KSU=m CC=clang make KSU_PACKAGE_NAME=me.weishu.kernelsu
+          test -f kernelsu.ko
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp kernelsu.ko "$GITHUB_WORKSPACE/out/${KMI}_kernelsu.ko"
+          llvm-strip -d "$GITHUB_WORKSPACE/out/${KMI}_kernelsu.ko"
+
+      - name: Receipt for kernelsu.ko
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd out
+          sha256sum "${KMI}_kernelsu.ko" > "${KMI}_kernelsu.ko.sha256"
+          {
+            echo "{"
+            echo "  \"artifact\": \"${KMI}_kernelsu.ko\","
+            echo "  \"sha256\": \"$(sha256sum "${KMI}_kernelsu.ko" | cut -d' ' -f1)\","
+            echo "  \"size\": $(stat -c%s "${KMI}_kernelsu.ko"),"
+            echo "  \"targetKernel\": \"${TARGET_KERNEL}\","
+            echo "  \"kmi\": \"${KMI}\","
+            echo "  \"sourceRepo\": \"https://github.com/${KSU_REPO}\","
+            echo "  \"sourceCommit\": \"${KSU_COMMIT}\","
+            echo "  \"ddkImage\": \"${DDK_IMAGE}\","
+            echo "  \"vermagic\": \"$(strings "${KMI}_kernelsu.ko" | grep -m1 '^vermagic=' || true)\","
+            echo "  \"license\": \"GPL-2.0 (see KernelSU LICENSE)\""
+            echo "}"
+          } > build-receipt.json
+          cat build-receipt.json
+
+      - name: Upload kernelsu.ko + receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-x130-kernelsu-ko
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
+
+  build-ksud:
+    name: Build ksud with embedded SM-X130 kernel.ko
+    needs: build-ko
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout diabl0w/KernelSU (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.KSU_REPO }}
+          ref: ${{ env.KSU_COMMIT }}
+          fetch-depth: 1
+
+      - name: Download kernelsu.ko artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sm-x130-kernelsu-ko
+          path: ko-artifact
+
+      - name: Embed ko + build ksuinit
+        run: |
+          set -euo pipefail
+          cp "ko-artifact/${KMI}_kernelsu.ko" userspace/ksud/bin/aarch64/
+          ls -l userspace/ksud/bin/aarch64/
+
+      - name: Set up Rust + NDK
+        run: |
+          rustup update stable
+          rustup target add aarch64-linux-android
+
+      - name: Set up NDK r29
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r29
+
+      - name: Build ksuinit into ksud assets
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
+          BUILTINS="$($CLANG_PATH --print-resource-dir)/lib/linux/libclang_rt.builtins-aarch64-android.a"
+          test -f "$BUILTINS"
+          export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument -C link-arg=$BUILTINS"
+          cargo build --package ksuinit --target=aarch64-linux-android --release
+          cp target/aarch64-linux-android/release/ksuinit userspace/ksud/bin/aarch64/
+          ls -l userspace/ksud/bin/aarch64/
+
+      - name: Build ksud (aarch64, embedded ko)
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
+          cargo build --target "$TRIPLE" --release --manifest-path ./userspace/ksud/Cargo.toml
+          mkdir -p out-ksud
+          cp "target/${TRIPLE}/release/ksud" out-ksud/ksud
+          ls -l out-ksud/
+
+      - name: Receipt for ksud
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd out-ksud
+          sha256sum ksud > ksud.sha256
+          {
+            echo "{"
+            echo "  \"artifact\": \"ksud\","
+            echo "  \"sha256\": \"$(sha256sum ksud | cut -d' ' -f1)\","
+            echo "  \"size\": $(stat -c%s ksud),"
+            echo "  \"targetKernel\": \"${TARGET_KERNEL}\","
+            echo "  \"embeddedKo\": \"${KMI}_kernelsu.ko\","
+            echo "  \"sourceRepo\": \"https://github.com/${KSU_REPO}\","
+            echo "  \"sourceCommit\": \"${KSU_COMMIT}\","
+            echo "  \"ddkImage\": \"${DDK_IMAGE}\","
+            echo "  \"license\": \"GPL-2.0 (see KernelSU LICENSE)\""
+            echo "}"
+          } > ksud-build-receipt.json
+          cat ksud-build-receipt.json
+          strings ksud | grep -m1 "${KMI}_kernelsu.ko" || true
+
+      - name: Upload ksud + receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-x130-ksud
+          path: out-ksud/
+          if-no-files-found: error
+          retention-days: 30

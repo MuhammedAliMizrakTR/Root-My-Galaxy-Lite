@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 3,
+  "payloadId": "sm-x130-x130xxs2byl2-dirtyfrag-diabl0wksu-candidate",
+  "displayName": "Samsung Galaxy Tab A11 (SM-X130) — DirtyFrag / diabl0w KernelSU (Unverified candidate)",
+  "status": "Unverified candidate",
+  "enabled": false,
+  "device": {
+    "model": "SM-X130",
+    "codename": "gta11wifi",
+    "soc": "MediaTek Helio G99 (MT6789)",
+    "abi": "arm64-v8a",
+    "pageSizeClaimed": 4096,
+    "pageSizeVerified": 4096,
+    "firmware": {
+      "incremental": "X130XXS2BYL2",
+      "csc": "TUR",
+      "oneUi": "8.0",
+      "androidVersionClaimed": 16,
+      "securityPatchLevelClaimed": "2025-12-01",
+      "bootloader": "locked",
+      "binaryRevisionClaimed": 2,
+      "knoxWarrantyVoidClaimed": "0x0"
+    },
+    "identity": {
+      "unameRelease": "6.12.23-android16-5-abX130XXS2BYL2-4k",
+      "buildFingerprint": null,
+      "verifiedBootState": null
+    }
+  },
+  "kernel": {
+    "familyClaimed": "6.12.23 (verified in uname)",
+    "kernelRelease": "6.12.23-android16-5-abX130XXS2BYL2-4k",
+    "kernelReleaseNote": "Exact full uname -r, confirmed by owner screenshot 2027-01-01 (Root My Galaxy Next CVE-2026-43499 Test screen shows kernel line). Still missing: ro.build.fingerprint, ro.boot.verifiedbootstate."
+  },
+  "matching": {
+    "rule": "exact model AND exact kernelRelease",
+    "models": [
+      "SM-X130"
+    ],
+    "kernelVersions": [
+      "6.12.23-android16-5-abX130XXS2BYL2-4k"
+    ],
+    "matchPossibleNow": true,
+    "reason": "Exact model+kernel now known, but profile stays disabled: no artifact is bound and no root run is proven on any route yet."
+  },
+  "backend": {
+    "family": "DirtyFrag",
+    "cve": "CVE-2026-43284",
+    "upstream": "https://github.com/diabl0w/DFRoot",
+    "reuseFirst": "Root-My-Galaxy-Ultra bundled DirtyFrag backend (per-flavor android16/6.12 bridge) — compatibility with SM-X130 is NOT established",
+    "forbiddenPaths": [
+      "GhostLock / CVE-2026-43499",
+      "SamTimer"
+    ],
+    "forbiddenPathsPolicy": "Excluded by design. Not bundled, not selected, not reachable from the SM-X130 profile."
+  },
+  "gkiSelection": {
+    "androidReleaseClaimed": 16,
+    "kernelMajorMinorClaimed": "6.12",
+    "rule": "vendor token first; on ties choose the lower level; never overshoot",
+    "status": "TOKEN RESOLVED: vendor token android16 + kernel 6.12 => android16/6.12 selection (NOT 5.10). Exact-artifact binding still pending vermagic/modversions verification against this vendor kernel.",
+    "conflictNote": "RESOLVED by real uname: the brief's '5.10 GKI path' does not apply to BYL2 (6.12.23-android16-5). 5.10 would only apply to a different firmware with a 5.10 kernel."
+  },
+  "manager": {
+    "required": "diabl0w/KernelSU (Samsung)",
+    "reason": "Samsung KDP patch + late-load --soft-reboot support; mandatory on Samsung per upstream references",
+    "uapi": null,
+    "pairingStatus": "UNVERIFIED — driver/daemon UAPI must be read from a built artifact on hardware; a manager tag alone does not prove pairing"
+  },
+  "platformAssumptions": {
+    "samsungKdp": "UNKNOWN on this MediaTek vendor kernel — no documented evidence collected yet",
+    "samsungRkp": "UNKNOWN on this MediaTek vendor kernel — no documented evidence collected yet",
+    "defex": "UNKNOWN on this MediaTek vendor kernel — DFRoot LKM contains DEFEX handling, but presence/behaviour on MT6789 vendor kernel is unproven",
+    "moduleLoadingPolicy": "If module loading is blocked and no documented published bypass exists: STOP and report. No brute force, no random offsets."
+  },
+  "artifacts": [],
+  "receipts": [],
+  "receiptsNote": "No payload artifact is bundled in this phase. Every future bundled artifact must land with a SHA-256 receipt (.sha256 beside the artifact) and a build/source receipt (.patch/.commit/JSON) following upstream evidence format.",
+  "phase0": {
+    "gate": "BLOCKING",
+    "verdict": "BLOCKED_PENDING_ROUTE_DECISION_AND_DF_LOG",
+    "requiredEvidence": "Owner-run standalone bakaSU on BYL2, one exploit run, advanced log showing uid=0 / 'Working (Jailbreak mode)'.",
+    "stopCondition": "DEVICE NOT VULNERABLE or patch-verification failure -> STOP, write findings, do not port, do not retry aggressively.",
+    "evidenceReceived": [
+      {
+        "item": "CVE-2026-43499 version/vulnerability test screenshot (2027-01-01 21:38)",
+        "proves": "Kernel is below fix 6.12.86, test 'would not stop' => vulnerable in principle. NOT a root proof, NOT a DirtyFrag proof.",
+        "kernelShown": "6.12.23-android16-5-abX130XXS2BYL2-4k"
+      },
+      {
+        "item": "Owner report: DirtyFrag crashes / cannot exploit on this kernel",
+        "proves": "DirtyFrag route currently failing; no advanced log supplied yet, crash stage unknown."
+      }
+    ]
+  },
+  "autorun": {
+    "flow": "docs/root-before-unlock.md (Root My Galaxy Ultra): Root on boot + Root before first unlock + activated helper v5 + saved superuser grant",
+    "deviceProtectedStorage": true,
+    "trigger": "BOOT_COMPLETED only; ignore LOCKED_BOOT_COMPLETED to avoid double-run races",
+    "oneAttemptPerKernelBoot": true,
+    "crashLoopInterlock": "3 unresolved attempts within 5 minutes -> disable receiver",
+    "safeMode": "Safe Mode skips early auto-root; recovery via Volume-Down during boot (documented in rollback guide)",
+    "resultStates": [
+      "confirmed-before-unlock",
+      "timing-unconfirmed",
+      "after-unlock"
+    ],
+    "honestyRule": "Never report BFU success without locked-boot evidence."
+  },
+  "hardConstraints": {
+    "noWritesToBootRecoveryVbmeta": true,
+    "noAvbTrip": true,
+    "noOdinFlashing": true,
+    "bootloaderStaysLocked": true,
+    "knoxMustRemainIntact": true,
+    "appSideChangesOnly": true
+  }
+}
