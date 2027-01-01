@@ -1,0 +1,11 @@
+{
+  "artifact": "ksud",
+  "sha256": "55ec5fc59e7d6be0a86f2bf2376bb5b7be237e775f74d5cfc08785ca532c159c",
+  "size": 4097680,
+  "targetKernel": "6.12.23-android16-5-abX130XXS2BYL2-4k",
+  "embeddedKo": "android16-6.12_kernelsu.ko",
+  "sourceRepo": "https://github.com/diabl0w/KernelSU",
+  "sourceCommit": "76a088c5fbff0ec0e5e2a14372e892c1e06da319",
+  "ddkImage": "ghcr.io/ylarod/ddk-min:android16-6.12-20260828",
+  "license": "GPL-2.0 (see KernelSU LICENSE)"
+}
