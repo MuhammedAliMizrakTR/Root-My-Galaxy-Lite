@@ -1,0 +1,90 @@
+{
+  "schema": 2,
+  "toolchains": {
+    "ddk": "ghcr.io/ylarod/ddk-min:android16-6.12-20260828",
+    "kernel_clang": "clang-r536225",
+    "kernel_rust": "1.82.0",
+    "android_ndk": "r28c",
+    "android_api": 26,
+    "daemon_rust": "nightly-2026-09-25"
+  },
+  "kernel_config": {
+    "CONFIG_KSU": "m",
+    "CONFIG_KSU_SAMSUNG_KDP": "y",
+    "CONFIG_KSU_SAMSUNG_RKP": "y",
+    "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+    "CONFIG_KSU_TRACEPOINT_HOOK": "y",
+    "CONFIG_KSU_MULTI_MANAGER_SUPPORT": "y",
+    "CONFIG_DEBUG_INFO_BTF_MODULES": ""
+  },
+  "companion_patch": {
+    "repository": "https://github.com/rushiranpise/Root-My-Galaxy-Payloads",
+    "commit": "7f1490bf0b65e1cfd1ef9f2f2fb0485dc4186dae",
+    "path": "kernelsu/patches/ReSukiSU-v4.2.0-rc3-samsung-kdp-rkp-defex.patch",
+    "sha256": "6f4be33d5f558865f02e6d0010f40320f540c78f80c999ad6bf0b8f22275b4f4"
+  },
+  "created_utc": "2026-12-26",
+  "app_base_commit": "6a1a2a5236e5020ee0be1b239f64e0b795af95b4",
+  "upstream_repository": "https://github.com/Baka-SU/BakaSU",
+  "upstream_commit": "591cb52819a0c2fb5f4e3d1cf239eba5a201a842",
+  "upstream_commit_count": 4653,
+  "driver_version": 35353,
+  "uapi_version": 7,
+  "manager_required_uapi": 7,
+  "daemon_version": "1.0.0-12-g591cb528",
+  "validation": {
+    "kernel_build": "passed",
+    "daemon_build": "passed",
+    "exact_driver_in_daemon": "passed",
+    "apk_build": "passed (GitHub Actions)",
+    "device_test": "not run",
+    "android_unit_tests": "passed (GitHub Actions)"
+  },
+  "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
+  "outputs": {
+    "ksud": {
+      "size": 4604144,
+      "sha256": "a3ed109a255ca07c13a886f4f9c8634d3ddb42ea0118bcc2d6498404e12891ba"
+    },
+    "kernelsu.ko": {
+      "size": 548072,
+      "sha256": "adf0b10d7b3b5e080f4ad6875532f1a373612d9475d93480a6be1ea30ca594fb"
+    },
+    "helper": {
+      "size": 24232,
+      "sha256": "5c29b593b151bcaecd4b8d70131708aea90ca04026a85885ab0f053c3616d88a"
+    }
+  },
+  "rebased_patch": {
+    "path": "samsung-compat-35353.patch",
+    "size": 84038,
+    "sha256": "fb842a6731e2a66e0156a20da5423771b9555b8683353351cd134928f2204f86"
+  },
+  "patched_source_sha256": {
+    "kernel/Kbuild": "a45960d2aee7dadf5291744b93845541d799e31c67c8f87a17d5065dc71c6184",
+    "kernel/Kconfig": "f1615573ad860a75145972002cb88d0a561ad0d7f0f7156c76af48471ff7f374",
+    "kernel/compat/samsung_defex.c": "8343f76333cecf7c72449e557a4e418d8425d9209ebea1bcdf52bba7f31ae010",
+    "kernel/compat/samsung_defex.h": "f50410ca28b421ba61f4bf10aca611f50b2ea150b8d0c508fbeb119194f0e387",
+    "kernel/compat/samsung_kdp.c": "0d2e6ce151924485c9a68642989ee02a227b1b75da618aba514ea0ee498bcf29",
+    "kernel/core/init.c": "52eecd3a9507cb191c1aeef98acc65209c024dde93bcad528eb798cefbc6351b",
+    "kernel/feature/selinux_hide/selinux_hide.c": "52bd56d6fcf352d3a98fec9d1dc2230080baa99b9ef5d79042a5eb676abffd57",
+    "kernel/feature/selinux_hide/selinux_hide_auto.c": "59f036a7950f1b73cb4851c53c0ef56d0e5cbc74c59475c65d55569ca4fc3e82",
+    "kernel/hook/arm64/patch_memory.c": "009c57462cc5b5cf203d436c7b778d0be8cf0ba4053d913e35277f21d9e280c5",
+    "kernel/hook/arm64/syscall_hook.c": "a1f0e49d608346ed4ca953fa771753043e177b4c2668a55fcedcd8a3a7873328",
+    "kernel/hook/syscall_hook.h": "584cbc7e307c85b79353fa075cf819466e1c19701b90cb6726d688797c99d5c0",
+    "kernel/hook/syscall_hook_manager.c": "dbd7d0493e3fa7de2617ef9c34502f9fc58cb45cb7bf6a4afb7627b4f105cd76",
+    "kernel/hook/tp_marker.c": "2a0943665bd872f97c6944c360349b30f6d5edf2ae9d000dc2b0d3209a8f1561",
+    "kernel/include/ksu_samsung_kdp.h": "cbf754febc1afc5ba794f8d00ba9106bd6f292bee829e85ee058967a6a09177e",
+    "kernel/policy/app_profile.c": "18a868a4f83689be0f3d30d8a6275427d40f95c50f062e0272716d5b64aaf4ef",
+    "kernel/selinux/selinux.c": "0d8cd2ee0cf9fddc4f9f640acd1c56d24224e3c0a41b4352426efd791ba00646",
+    "userspace/ksud/build.rs": "dbe563b7904faf8467de95a5269ccfdbf7e69ddc588ac25052ee301a7f9d544a",
+    "userspace/ksud/src/android/cli.rs": "1f7183a339c5b70101551974f4c400a694505fcff37c493a9b9d9935abeef21e",
+    "userspace/ksud/src/android/late_load/mod.rs": "9460cd486b45535ef9a990f64452f4c33f3f9ae4200bda8fd057e8a5bd42b86e",
+    "userspace/ksud/src/android/soft_reboot.rs": "45afa013f5de7ec2eb5e4dad422404f0a3bfd46cb38cc177e3da1ba5d9b90bb2",
+    "userspace/ksud/src/android/utils.rs": "0199b78828aaf9fab2474c60d07b8c273b093e6911b7b1875c5078a3ba605e8a",
+    "userspace/ksuinit/src/lib.rs": "44d21ff0c74a7fca0b043c3a1780a853d8c942a9eb2139ec59436b8aba9cdf5f"
+  },
+  "app_version": "1.5.7",
+  "previous_upstream_commit": "591cb52819a0c2fb5f4e3d1cf239eba5a201a842",
+  "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
+}
