@@ -5,11 +5,12 @@ Cheap Samsung tablets için geçici root denemeleri. Şu an yalnızca
 zamanla eklenecek.
 
 > [!WARNING]
-> Bu depo şu an **PHASE 0 kapısında**: SM-X130 için henüz çalışan APK,
-> payload veya doğrulanmış destek **yoktur**. Destek iddiası, cihaz sahibi
-> BYL2 üzerinde standalone bakaSU'dan `uid=0` / "Working (Jailbreak mode)"
-> logu gönderip PHASE 1 kimlik değerleri (`uname -r` vb.) gelmeden yapılamaz.
-> Detay: [`docs/sm-x130/PHASE0.md`](docs/sm-x130/PHASE0.md).
+> Durum: DirtyFrag exploit'i SM-X130'da **SUCCESS** oluyor ancak stock
+> KernelSU modülü saniyeler içinde cihazı hard-freeze yapıyor (sahip
+> bildirimi, 2027-01-01). Bu cihaza özel derlenmiş `kernelsu.ko` + gömülü
+> `ksud-x130` artık repoda ve Lite APK'sında; **donanım retesti henüz
+> yapılmadı**, bu yüzden destek hâlâ `Unverified candidate`'tır.
+> Detay: [`docs/sm-x130/ROUTE-ANALYSIS.md`](docs/sm-x130/ROUTE-ANALYSIS.md).
 
 ## SM-X130 (experimental)
 
@@ -18,11 +19,13 @@ Kapsam ve sınırlar (dürüst liste):
 - Hedef: SM-X130 (`gta11wifi`), firmware `X130XXS2BYL2` (CSC TUR),
   One UI 8.0 / Android 16, kernel `6.12.23-android16-5-abX130XXS2BYL2-4k`
   (ekran görüntüsüyle teyitli), 4 KB page. Exact profile'a bağlanmış
-  artifact henüz yok; DirtyFrag bu cihazda çöküyor (log bekleniyor),
-  GhostLock sürüm testi ise kernel'in fix altında olduğunu gösterdi.
-- Yöntem (planlanan): mevcut **DirtyFrag (CVE-2026-43284)** backend'i,
-  diabl0w KernelSU manager'ı ile. **GhostLock/CVE-2026-43499 ve SamTimer
-  yolları kaldırıldı** — bu repoda yoktur, olmayacaktır.
+  cihaza özel `kernelsu.ko` derlendi (DDK android16-6.12, receipt'li);
+  GhostLock sürüm testi kernel'in fix altında olduğunu gösterdi ve
+  **B planı** olarak duruyor.
+- Yöntem: mevcut **DirtyFrag (CVE-2026-43284)** backend'i, Xorpix köprü
+  `.ko`'su ve cihaza özel derlenmiş KernelSU `.ko`'su gömülü diabl0w
+  `ksud-x130` ile. **GhostLock/CVE-2026-43499 yalnızca B planıdır**;
+  SM-X130 profili ona bağlı değildir.
 - Bootloader kilitli kalır, Knox 0x0 korunur, boot/recovery/vbmeta'ya yazma
   yok, Odin flash yok. Yalnızca uygulama tarafı değişiklik.
 - Durum: **`Unverified candidate`** — donanım kanıtı olmadan
