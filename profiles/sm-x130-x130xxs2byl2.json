@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 3,
+  "payloadId": "sm-x130-x130xxs2byl2-dirtyfrag-diabl0wksu-candidate",
+  "displayName": "Samsung Galaxy Tab A11 (SM-X130) — DirtyFrag / diabl0w KernelSU (Unverified candidate)",
+  "status": "Unverified candidate",
+  "enabled": false,
+  "device": {
+    "model": "SM-X130",
+    "codename": "gta11wifi",
+    "soc": "MediaTek Helio G99 (MT6789)",
+    "abi": "arm64-v8a",
+    "pageSizeClaimed": 4096,
+    "pageSizeVerified": null,
+    "firmware": {
+      "incremental": "X130XXS2BYL2",
+      "csc": "TUR",
+      "oneUi": "8.0",
+      "androidVersionClaimed": 16,
+      "securityPatchLevelClaimed": "2025-12-01",
+      "bootloader": "locked",
+      "binaryRevisionClaimed": 2,
+      "knoxWarrantyVoidClaimed": "0x0"
+    },
+    "identity": {
+      "unameRelease": null,
+      "buildFingerprint": null,
+      "verifiedBootState": null
+    }
+  },
+  "kernel": {
+    "familyClaimed": "6.12.23",
+    "kernelRelease": null,
+    "kernelReleaseNote": "Exact full uname -r string is required before any GKI selection or artifact binding. Family-only matching is not accepted in targets-v3 semantics."
+  },
+  "matching": {
+    "rule": "exact model AND exact kernelRelease",
+    "models": ["SM-X130"],
+    "kernelVersions": [],
+    "matchPossibleNow": false,
+    "reason": "kernelRelease is null until the owner reports full uname -r (PHASE 1)."
+  },
+  "backend": {
+    "family": "DirtyFrag",
+    "cve": "CVE-2026-43284",
+    "upstream": "https://github.com/diabl0w/DFRoot",
+    "reuseFirst": "Root-My-Galaxy-Ultra bundled DirtyFrag backend (per-flavor android16/6.12 bridge) — compatibility with SM-X130 is NOT established",
+    "forbiddenPaths": [
+      "GhostLock / CVE-2026-43499",
+      "SamTimer"
+    ],
+    "forbiddenPathsPolicy": "Excluded by design. Not bundled, not selected, not reachable from the SM-X130 profile."
+  },
+  "gkiSelection": {
+    "androidReleaseClaimed": 16,
+    "kernelMajorMinorClaimed": "6.12",
+    "rule": "vendor token first; on ties choose the lower level; never overshoot",
+    "status": "BLOCKED — exact kernel release unknown; do not select by family alone",
+    "conflictNote": "The porting brief says both 'kernel family 6.12.23' and 'wire the 5.10 GKI path, leave 6.12 paths untouched'. These cannot both apply to BYL2. DFRoot/Ultra select the android16/6.12 image for Android 16 + 6.12. The 5.10 path must not be used unless the real uname proves a 5.10 kernel."
+  },
+  "manager": {
+    "required": "diabl0w/KernelSU (Samsung)",
+    "reason": "Samsung KDP patch + late-load --soft-reboot support; mandatory on Samsung per upstream references",
+    "uapi": null,
+    "pairingStatus": "UNVERIFIED — driver/daemon UAPI must be read from a built artifact on hardware; a manager tag alone does not prove pairing"
+  },
+  "platformAssumptions": {
+    "samsungKdp": "UNKNOWN on this MediaTek vendor kernel — no documented evidence collected yet",
+    "samsungRkp": "UNKNOWN on this MediaTek vendor kernel — no documented evidence collected yet",
+    "defex": "UNKNOWN on this MediaTek vendor kernel — DFRoot LKM contains DEFEX handling, but presence/behaviour on MT6789 vendor kernel is unproven",
+    "moduleLoadingPolicy": "If module loading is blocked and no documented published bypass exists: STOP and report. No brute force, no random offsets."
+  },
+  "artifacts": [],
+  "receipts": [],
+  "receiptsNote": "No payload artifact is bundled in this phase. Every future bundled artifact must land with a SHA-256 receipt (.sha256 beside the artifact) and a build/source receipt (.patch/.commit/JSON) following upstream evidence format.",
+  "phase0": {
+    "gate": "BLOCKING",
+    "verdict": "BLOCKED_PENDING_OWNER_LOG",
+    "requiredEvidence": "Owner-run standalone bakaSU on BYL2, one exploit run, advanced log showing uid=0 / 'Working (Jailbreak mode)'.",
+    "stopCondition": "DEVICE NOT VULNERABLE or patch-verification failure -> STOP, write findings, do not port, do not retry aggressively."
+  },
+  "autorun": {
+    "flow": "docs/root-before-unlock.md (Root My Galaxy Ultra): Root on boot + Root before first unlock + activated helper v5 + saved superuser grant",
+    "deviceProtectedStorage": true,
+    "trigger": "BOOT_COMPLETED only; ignore LOCKED_BOOT_COMPLETED to avoid double-run races",
+    "oneAttemptPerKernelBoot": true,
+    "crashLoopInterlock": "3 unresolved attempts within 5 minutes -> disable receiver",
+    "safeMode": "Safe Mode skips early auto-root; recovery via Volume-Down during boot (documented in rollback guide)",
+    "resultStates": ["confirmed-before-unlock", "timing-unconfirmed", "after-unlock"],
+    "honestyRule": "Never report BFU success without locked-boot evidence."
+  },
+  "hardConstraints": {
+    "noWritesToBootRecoveryVbmeta": true,
+    "noAvbTrip": true,
+    "noOdinFlashing": true,
+    "bootloaderStaysLocked": true,
+    "knoxMustRemainIntact": true,
+    "appSideChangesOnly": true
+  }
+}

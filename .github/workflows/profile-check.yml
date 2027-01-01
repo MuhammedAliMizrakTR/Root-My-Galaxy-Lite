@@ -1,0 +1,30 @@
+name: Profile check
+
+on:
+  push:
+    paths:
+      - "profiles/**"
+      - "tools/validate_sm_x130_profile.py"
+      - "tools/test_validate_sm_x130_profile.py"
+      - ".github/workflows/profile-check.yml"
+  pull_request:
+    paths:
+      - "profiles/**"
+      - "tools/validate_sm_x130_profile.py"
+      - "tools/test_validate_sm_x130_profile.py"
+      - ".github/workflows/profile-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate SM-X130 profile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate profile JSON (Phase 0 gate invariants)
+        run: python3 tools/validate_sm_x130_profile.py
+      - name: Unit tests
+        working-directory: tools
+        run: python3 -m unittest test_validate_sm_x130_profile -v
