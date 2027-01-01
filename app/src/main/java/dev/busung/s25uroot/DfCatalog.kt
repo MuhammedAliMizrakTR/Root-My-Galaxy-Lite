@@ -21,6 +21,15 @@ internal object DfCatalog {
     const val DF_KSUD_ASSET = "asset://df/ksud"
     const val DF_KSUD_SIZE = 6028336L
     const val DF_KSUD_SHA256 = "13c8ffddbd52b4c8f75a84773d5c534186b49883b575fffb3830bfd651ef4e6f"
+    /**
+     * SM-X130-only daemon: diabl0w ksud rebuilt in CI with the device-built
+     * android16-6.12 kernelsu.ko embedded (see
+     * .github/workflows/build-x130-kernel-ko.yml). The publish step of that
+     * workflow rewrites SIZE/SHA-256 below from the built artifact.
+     */
+    const val DF_X130_KSUD_ASSET = "asset://df/ksud-x130"
+    const val DF_X130_KSUD_SIZE = 0L
+    const val DF_X130_KSUD_SHA256 = "0000000000000000000000000000000000000000000000000000000000000000"
 
     /**
      * The DirtyFrag native library ships inside this APK (built from the
@@ -152,7 +161,7 @@ internal object DfCatalog {
                 displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / diabl0w KernelSU (experimental, unverified)",
                 models = setOf(firmware.model),
                 kernelVersions = setOf(firmware.kernelRelease),
-                kernelSu = RemoteArtifact(DF_KSUD_ASSET, DF_KSUD_SIZE, sha256 = DF_KSUD_SHA256),
+                kernelSu = RemoteArtifact(DF_X130_KSUD_ASSET, DF_X130_KSUD_SIZE, sha256 = DF_X130_KSUD_SHA256),
                 kernelSuVersion = null,
                 firmware = firmware,
                 sourceLabel = "SM-X130 experimental DirtyFrag (Lite)",
