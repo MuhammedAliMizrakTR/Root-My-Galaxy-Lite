@@ -167,3 +167,66 @@ jobs:
           path: out-ksud/
           if-no-files-found: error
           retention-days: 30
+
+  publish-artifacts:
+    name: Publish ko+ksud into repo (session branch)
+    needs: [build-ko, build-ksud]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Lite session branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/1c5e7e78-root-my-galaxy-lite
+          fetch-depth: 1
+
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: sm-x130-kernelsu-ko
+          path: dl-ko
+
+      - name: Download built ksud
+        uses: actions/download-artifact@v4
+        with:
+          name: sm-x130-ksud
+          path: dl-ksud
+
+      - name: Stage artifacts and pin X130 ksud constants
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/sm-x130
+          cp "dl-ko/${KMI}_kernelsu.ko" "artifacts/sm-x130/${KMI}_kernelsu.ko"
+          cp "dl-ko/${KMI}_kernelsu.ko.sha256" "artifacts/sm-x130/${KMI}_kernelsu.ko.sha256" || true
+          cp dl-ko/build-receipt.json artifacts/sm-x130/kernelsu-ko-build-receipt.json
+          cp dl-ksud/ksud app/src/main/assets/df/ksud-x130
+          cp dl-ksud/ksud-build-receipt.json artifacts/sm-x130/ksud-build-receipt.json
+          python3 - <<'PY'
+          import hashlib, pathlib, re
+          ksud = pathlib.Path("app/src/main/assets/df/ksud-x130").read_bytes()
+          digest = hashlib.sha256(ksud).hexdigest()
+          p = pathlib.Path("app/src/main/java/dev/busung/s25uroot/DfCatalog.kt")
+          t = p.read_text()
+          t2 = re.sub(r"DF_X130_KSUD_SIZE = \d+L", f"DF_X130_KSUD_SIZE = {len(ksud)}L", t)
+          t2 = re.sub(r'DF_X130_KSUD_SHA256 = "[0-9a-f]{64}"', f'DF_X130_KSUD_SHA256 = "{digest}"', t2)
+          assert t2 != t, "constants not updated"
+          p.write_text(t2)
+          print("pinned ksud-x130:", len(ksud), digest)
+          PY
+
+      - name: Commit and push artifacts to session branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/sm-x130 app/src/main/assets/df/ksud-x130 app/src/main/java/dev/busung/s25uroot/DfCatalog.kt
+          if git diff --cached --quiet; then
+            echo "No artifact changes to publish."
+            exit 0
+          fi
+          git commit -m "artifacts(sm-x130): proper kernelsu.ko + ksud-x130 (DDK build, run ${GITHUB_RUN_ID})"
+          git push origin HEAD:arena/1c5e7e78-root-my-galaxy-lite
