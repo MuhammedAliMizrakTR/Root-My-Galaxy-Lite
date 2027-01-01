@@ -17,3 +17,6 @@ release-assets/
 *.img
 *.lz4
 *.tar.md5
+
+__pycache__/
+*.pyc
