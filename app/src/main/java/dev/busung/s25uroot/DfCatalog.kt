@@ -32,6 +32,23 @@ internal object DfCatalog {
     const val DF_X130_KSUD_SHA256 = "55ec5fc59e7d6be0a86f2bf2376bb5b7be237e775f74d5cfc08785ca532c159c"
 
     /**
+     * SM-X130 per-flavour device daemons: each flavour's ksud rebuilt in CI
+     * (.github/workflows/build-x130-flavor-kernels.yml) with a kernelsu.ko
+     * built for android16-6.12 embedded. Receipts in
+     * artifacts/sm-x130/flavors/<flavour>/. UNVERIFIED per flavour until a
+     * working `su` is observed on the device.
+     */
+    const val DF_X130_BAKASU_KSUD_ASSET = "asset://df/ksud-bakasu-x130"
+    const val DF_X130_BAKASU_KSUD_SIZE = 4951960L
+    const val DF_X130_BAKASU_KSUD_SHA256 = "4a1079c6a7a0c22c34097886e32bc4384469cfa13435cc2b9ea155a79f3b177a"
+    const val DF_X130_KSUNEXT_KSUD_ASSET = "asset://df/ksud-ksunext-x130"
+    const val DF_X130_KSUNEXT_KSUD_SIZE = 4781240L
+    const val DF_X130_KSUNEXT_KSUD_SHA256 = "f8beef96eab872e5049a9fe56a501136f82fe8f12c8a607391ffcb573474b0a0"
+    const val DF_X130_KOWSU_KSUD_ASSET = "asset://df/ksud-kowsu-x130"
+    const val DF_X130_KOWSU_KSUD_SIZE = 4344736L
+    const val DF_X130_KOWSU_KSUD_SHA256 = "20375faf8c12d13c19e144a8a7e3232a5eb0eb226bae6672f65b48bb8463b3ee"
+
+    /**
      * The DirtyFrag native library ships inside this APK (built from the
      * vendored sources, see the dirtyfrag/ directory), not as an asset, so
      * the catalog marks it rather than pinning it. Presence and readability
@@ -158,6 +175,18 @@ internal object DfCatalog {
             val deviceKsuds: Map<KernelSuFlavor, RemoteArtifact> = mapOf(
                 KernelSuFlavor.Default to RemoteArtifact(
                     DF_X130_KSUD_ASSET, DF_X130_KSUD_SIZE, sha256 = DF_X130_KSUD_SHA256,
+                ),
+                KernelSuFlavor.KernelSuNext to RemoteArtifact(
+                    DF_X130_KSUNEXT_KSUD_ASSET, DF_X130_KSUNEXT_KSUD_SIZE,
+                    sha256 = DF_X130_KSUNEXT_KSUD_SHA256,
+                ),
+                KernelSuFlavor.ReSukiSU to RemoteArtifact(
+                    DF_X130_BAKASU_KSUD_ASSET, DF_X130_BAKASU_KSUD_SIZE,
+                    sha256 = DF_X130_BAKASU_KSUD_SHA256,
+                ),
+                KernelSuFlavor.KowSu to RemoteArtifact(
+                    DF_X130_KOWSU_KSUD_ASSET, DF_X130_KOWSU_KSUD_SIZE,
+                    sha256 = DF_X130_KOWSU_KSUD_SHA256,
                 ),
             )
             val identity = JSONArray(listOf(firmware.model, firmware.device, firmware.incremental,
