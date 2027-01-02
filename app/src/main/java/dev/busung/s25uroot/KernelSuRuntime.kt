@@ -327,9 +327,13 @@ internal object KernelSuRuntime {
      * Off the main thread: the authoritative reading may start `su` through [RootStatusProbe], and a
      * status line is not worth a frozen frame.
      */
-    fun status(): KernelSuStatus = kernelSuStatus(
+    fun status(context: Context): KernelSuStatus = kernelSuStatus(
         active = runCatching { RootStatusProbe.isActive() }.getOrDefault(false),
         moduleLoaded = moduleLoaded(),
+        // The receipt is a third reading, kept separate from "active now" so a previous boot's
+        // install is reported honestly instead of as a fresh "not installed" after every reboot.
+        verifiedThisBoot = runCatching { AutoRootSupport.verifiedThisBoot(context) }.getOrDefault(false),
+        previousInstall = runCatching { AutoRootSupport.hasVerifiedReceipt(context) }.getOrDefault(false),
     )
 
     /**

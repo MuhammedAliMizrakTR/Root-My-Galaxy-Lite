@@ -1521,7 +1521,7 @@ private fun OverviewPage(
         // the package list - neither is worth a frozen frame.
         readiness = withContext(Dispatchers.IO) {
             Readiness(
-                kernelSu = KernelSuRuntime.status(),
+                kernelSu = KernelSuRuntime.status(context),
                 shizuku = ShizukuController.availability(),
                 managers = KernelSuManager.installedPresence(context),
             )
@@ -2238,7 +2238,7 @@ private fun ReadinessCard(readiness: Readiness, onOpenSettings: () -> Unit) {
     // keeps the old generic label. Refreshed with the readiness itself, which
     // already re-reads on every run phase and foreground return.
     val activeFlavorLabel = remember(readiness) {
-        if (readiness.kernelSu == KernelSuStatus.Active) {
+        if (readiness.kernelSu == KernelSuStatus.Active || readiness.kernelSu == KernelSuStatus.InstalledNotActive) {
             AppPreferences.loadedFlavor(context)?.label
         } else {
             null
@@ -2262,6 +2262,7 @@ private fun ReadinessCard(readiness: Readiness, onOpenSettings: () -> Unit) {
                 value = stringResource(
                     when (readiness.kernelSu) {
                         KernelSuStatus.Active -> R.string.readiness_ksu_active
+                        KernelSuStatus.InstalledNotActive -> R.string.readiness_ksu_previous_boot
                         KernelSuStatus.NotLoaded -> R.string.readiness_ksu_not_loaded
                         KernelSuStatus.Unreadable -> R.string.readiness_ksu_unreadable
                     },

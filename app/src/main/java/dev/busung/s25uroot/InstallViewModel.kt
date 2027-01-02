@@ -366,7 +366,17 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 if (!publishClaim.holds(claim)) return@launch
                 mutableState.value = InstallUiState(
                     phase = InstallPhase.Ready,
-                    message = app.getString(R.string.status_not_installed),
+                    // A verified install from an earlier boot is not "not installed": DirtyFrag
+                    // modules do not survive a reboot, and the live probes can both be denied on
+                    // Samsung while root from the boot install is still coming up. Say which boot
+                    // the install belongs to instead of contradicting the successful run.
+                    message = app.getString(
+                        if (AutoRootSupport.hasVerifiedReceipt(app)) {
+                            R.string.status_installed_previous_boot
+                        } else {
+                            R.string.status_not_installed
+                        },
+                    ),
                     log = app.getString(R.string.log_profile, profile.profileId),
                 )
             } catch (error: Throwable) {

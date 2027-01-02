@@ -357,6 +357,7 @@
     <string name="status_flavor_active">%1$s active</string>
     <string name="status_root_only">Root acquired. KernelSU was not loaded because it is disabled in Settings.</string>
     <string name="status_not_installed">Not installed</string>
+    <string name="status_installed_previous_boot">Installed in a previous boot — not active yet in this boot (auto-root will reinstall it at boot, or run install now)</string>
     <!-- The install card's title before anything has been read. It is the state's own message rather than the
          card's, so a phase with nothing to say cannot leave the button blank. -->
     <string name="status_checking_device">Checking this device…</string>
@@ -722,6 +723,7 @@ Hold Power and Volume Down together for 7 seconds to restart it from there.</str
     <string name="readiness_installed">Installed</string>
     <string name="readiness_not_installed">Not installed</string>
     <string name="readiness_ksu_active">Active</string>
+    <string name="readiness_ksu_previous_boot">Installed (not active this boot)</string>
     <string name="readiness_ksu_not_loaded">Not Active</string>
     <string name="readiness_ksu_unreadable">Unknown</string>
     <string name="readiness_shizuku_not_running">Not running</string>

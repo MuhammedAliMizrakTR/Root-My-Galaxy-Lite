@@ -20,6 +20,15 @@ internal enum class KernelSuStatus {
     /** A reading looked and found nothing, and no other reading contradicts it. */
     NotLoaded,
 
+    /**
+     * An install was verified in an earlier boot, but nothing confirms root is live in this one.
+     *
+     * DirtyFrag modules do not survive a reboot, and on Samsung the two live readings (sysfs,
+     * `su`) can both be denied to this app while root works - so "not loaded" would repeat the
+     * false "not installed" this state exists to replace. Auto-root at boot re-installs it.
+     */
+    InstalledNotActive,
+
     /** Nothing could answer: not a claim about the device, and said as its own thing. */
     Unreadable,
 }
@@ -72,8 +81,14 @@ internal data class ManagerPresence(
  * report absence, since a `su` that does not answer is indistinguishable from a device with no root.
  * With neither, the answer is [KernelSuStatus.Unreadable] rather than a guess.
  */
-internal fun kernelSuStatus(active: Boolean, moduleLoaded: Boolean?): KernelSuStatus = when {
-    active || moduleLoaded == true -> KernelSuStatus.Active
+internal fun kernelSuStatus(
+    active: Boolean,
+    moduleLoaded: Boolean?,
+    verifiedThisBoot: Boolean = false,
+    previousInstall: Boolean = false,
+): KernelSuStatus = when {
+    active || moduleLoaded == true || verifiedThisBoot -> KernelSuStatus.Active
+    previousInstall -> KernelSuStatus.InstalledNotActive
     moduleLoaded == false -> KernelSuStatus.NotLoaded
     else -> KernelSuStatus.Unreadable
 }
