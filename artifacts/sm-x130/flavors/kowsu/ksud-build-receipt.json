@@ -1,0 +1,14 @@
+{
+  "flavour": "kowsu",
+  "artifact": "ksud-kowsu-x130",
+  "sha256": "93d0120abb75c0179cbf35ccf512b3e75f5343753c38835b4718ce180629df03",
+  "size": 4344736,
+  "targetKernel": "6.12.23-android16-5-abX130XXS2BYL2-4k",
+  "embeddedKo": "android16-6.12_kernelsu.ko",
+  "embeddedKoSha256": "c1eb011db7911b00b3a6b2332f164db19c98ccbaae7688c78b172320ae591192",
+  "sourceRepo": "https://github.com/KOWX712/KernelSU.git",
+  "sourceRef": "master",
+  "sourceCommit": "47e01de34dc3fb7f807ac92078e1a6c03d100386",
+  "ddkImage": "ghcr.io/ylarod/ddk-min:android16-6.12-20260828",
+  "license": "GPL-2.0 (see flavour LICENSE)"
+}
