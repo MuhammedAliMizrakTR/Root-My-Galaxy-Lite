@@ -319,7 +319,7 @@ internal object KernelSuRuntime {
      * pointing at a grant: if KernelSU is in fact loaded and simply not allowed to answer this app,
      * sending the user to re-run the install is the mistake this check was fixed for once already.
      */
-    fun loadedInThisBoot(): Boolean = status() != KernelSuStatus.NotLoaded
+    fun loadedInThisBoot(context: Context): Boolean = status(context) != KernelSuStatus.NotLoaded
 
     /**
      * The same question for the Overview status line, which has to say when nothing could answer.

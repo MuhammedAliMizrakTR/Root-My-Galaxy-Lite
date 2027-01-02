@@ -83,7 +83,7 @@ internal suspend fun runRecoveryAction(context: Context, tool: RecoveryTool): Re
         val tier = currentShellTier()
         val refusalDetail by lazy {
             context.getString(
-                when (recoveryRefusalFor(tier, tool, KernelSuRuntime.loadedInThisBoot())) {
+                when (recoveryRefusalFor(tier, tool, KernelSuRuntime.loadedInThisBoot(context))) {
                     RecoveryRefusal.RootMissing -> R.string.recovery_root_required
                     RecoveryRefusal.ShellMissing -> R.string.recovery_shell_unavailable
                     RecoveryRefusal.ShizukuNeedsRoot -> R.string.recovery_shizuku_needs_root
