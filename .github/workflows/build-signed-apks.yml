@@ -16,6 +16,11 @@ on:
         type: choice
         options: [both, lite, helper]
         default: both
+      publish:
+        description: "Publish a GitHub Release with Lite + Helper APKs (target must be both)"
+        type: choice
+        options: [no, yes]
+        default: no
 
 permissions:
   contents: read
@@ -201,3 +206,66 @@ jobs:
           path: release-assets/helper/
           if-no-files-found: error
           retention-days: 14
+
+  publish-release:
+    if: ${{ inputs.publish == 'yes' && inputs.target == 'both' }}
+    needs: [lite, helper]
+    name: Publish GitHub Release (Lite + Helper)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download signed artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: Root-My-Galaxy-Lite-signed
+          path: dl-lite
+
+      - name: Download signed Helper artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Root-My-Galaxy-Lite-Helper-signed
+          path: dl-helper
+
+      - name: Stage release assets + SHA-256 receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_NAME="$(grep -oE 'appVersionBase[[:space:]]*=[[:space:]]*"[^"]+"' app/build.gradle.kts | head -n 1 | cut -d'"' -f2)"
+          test -n "$VERSION_NAME"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          mkdir -p release-assets
+          cp dl-lite/*.apk "release-assets/RootMyGalaxyLite-${VERSION_NAME}.apk"
+          cp dl-helper/*.apk "release-assets/RootMyGalaxyLiteHelper-${VERSION_NAME}.apk"
+          (cd release-assets && sha256sum *.apk > SHA256SUMS)
+          cat > release-notes.md <<EOF
+          # Root My Galaxy Lite ${VERSION_NAME}
+
+          SM-X130 (Galaxy Tab A11 / gta11wifi) deneyi — \`X130XXS2BYL2\`, kernel \`6.12.23-android16-5-abX130XXS2BYL2-4k\`, 4K page.
+
+          - **Root My Galaxy Lite APK**: DirtyFrag (CVE-2026-43284) yolu, Xorpix köprü .ko'su + bu cihaza özel derlenmiş KernelSU \`kernelsu.ko\` gömülü \`ksud-x130\`. Stock modül bu tablette exploit SUCCESS sonrası hard-freeze yapıyordu; proper ko bunun yerine geçti — **henüz cihazda doğrulanmadı (unverified candidate).**
+          - **Root My Galaxy Lite Helper APK**: signed-boot helper v5 (Root-before-first-unlock / Keep Odin reachable). Uygulama içinden gömülü kopya da kurulabilir; bu asset elle kurulum içindir.
+          - GhostLock (CVE-2026-43499) yalnızca B planı; bu sürümde SM-X130'a bağlı değildir.
+          - Bootloader kilitli kalır, Knox 0x0; boot/recovery/vbmeta yazması yok.
+
+          Kurulum: Lite APK'yı kur → diabl0w KernelSU manager kur → full reboot → tek DirtyFrag denemesi. Başarısızsa full reboot et, tekrarlama; logu sakla.
+          EOF
+          ls -l release-assets; cat release-assets/SHA256SUMS
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$VERSION_NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Root My Galaxy Lite $TAG" --notes-file release-notes.md
+            gh release upload "$TAG" release-assets/*.apk release-assets/SHA256SUMS --clobber
+          else
+            gh release create "$TAG" release-assets/RootMyGalaxyLite-${TAG}.apk release-assets/RootMyGalaxyLiteHelper-${TAG}.apk release-assets/SHA256SUMS --title "Root My Galaxy Lite $TAG" --notes-file release-notes.md
+          fi
+          gh release view "$TAG" --json url,tagName -q '"\(.tagName) \(.url)"'
