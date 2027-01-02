@@ -41,9 +41,13 @@ açılır ve indirme başlar** (içi manager APK; çıkarıp kur).
 | KowSU | `32805 / 7` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/50653182071) |
 | SukiSU Nova | `35204 / 7` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35201-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
 
-SM-X130'da KernelSU varyantı, cihaza özel derlenmiş `kernelsu.ko` gömülü
-diabl0w `ksud-x130` daemon'ını kullanır (`artifacts/sm-x130/`, receipt'li).
-Diğer varyantlar kendi paketli daemon'larıyla gelir. Helper APK'sı her
+SM-X130'da her varyant, android16-6.12 için cihaza özel derlenmiş
+`kernelsu.ko` gömülü kendi daemon'ını kullanır (`artifacts/sm-x130/`,
+receipt'li; BakaSU/KernelSU-Next/KowSU ikilileri
+`artifacts/sm-x130/flavors/` altında). Başka kernela derlenmiş paketli
+daemon'lar bu cihazı dondurduğu için kullanılmaz; SukiSU Nova'nın cihaz
+ikilisi henüz derlenmediğinden SM-X130'da kapalıdır. Varyant ikilileri
+cihazda doğrulanmadı (unverified). Helper APK'sı her
 release'te `RootMyGalaxyLiteHelper.apk` adıyla da bulunur; uygulama
 "Helper kur" dendiğinde önce son release helper'ını dener.
 
