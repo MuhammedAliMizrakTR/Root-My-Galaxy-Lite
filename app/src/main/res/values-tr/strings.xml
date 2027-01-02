@@ -331,6 +331,7 @@
     <string name="status_flavor_active">%1$s aktif.</string>
     <string name="status_root_only">Root alındı. KernelSU yüklenemedi çünkü Ayarlarda devre dışı bırakıldı.</string>
     <string name="status_not_installed">Yüklü değil</string>
+    <string name="status_installed_previous_boot">Önceki açılışta kuruldu — bu açılışta henüz etkin değil (açılışta auto-root yeniden kurar veya şimdi çalıştırın)</string>
     <string name="status_checking_device">Bu cihazı kontrol ediyorum...</string>
     <string name="status_support_failed">Destek kontrolü başarısız</string>
     <string name="status_cache_missing">Önbelleğe alınmış bir yük yok</string>
@@ -673,6 +674,7 @@
     <string name="readiness_installed">Kurulu</string>
     <string name="readiness_not_installed">Kurulmamış</string>
     <string name="readiness_ksu_active">Aktif</string>
+    <string name="readiness_ksu_previous_boot">Kurulu (bu açılışta etkin değil)</string>
     <string name="readiness_ksu_not_loaded">Etkin değil</string>
     <string name="readiness_ksu_unreadable">Bilinmiyor</string>
     <string name="readiness_shizuku_not_running">Çalışmıyor</string>
@@ -852,6 +854,7 @@
     <string name="backend_choice_saved">Sonraki root denemesi için %1$s seçildi.</string>
     <string name="backend_choice_reboot">%1$s seçildi. Yeni arka ucu başlatmadan önce yeniden başlatın.</string>
     <string name="repo_no_selected_backend">%2$s için %1$s kullanılabilir bir yük yok.</string>
+    <string name="repo_x130_flavor_gated">SM-X130: %1$s için cihaza özel kernel modülü henüz derlenmedi; cihaz donmasını önlemek için burada devre dışı. SM-X130'da şu an yalnızca KernelSU (cihaza özel modül) destekleniyor.</string>
     <string name="azhl_disable_ksu_modules_description">Yüklemeden önce mevcut modülleri devre dışı bırakır. Uyumlu modülleri seçilen yöneticide yeniden etkinleştirin. Arka uç değişikliği mevcut modülleri her zaman devre dışı bırakır.</string>
     <string name="azhl_settings_ksu_load_summary">root erişimini elde ederken her zaman seçili arka uç yükler.</string>
     <string name="azhl_partition_read_only_description">İlk root doğrulandıktan sonra boot, vbmeta ve ilgili bölümleri yeniden başlatmaya kadar salt okunur yapar. Etkinken imaj yazma araçları ve bazı yükleyiciler çalışmaz.</string>

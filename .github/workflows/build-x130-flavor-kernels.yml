@@ -1,0 +1,303 @@
+name: Build SM-X130 per-flavour kernel.ko + ksud
+
+# Manual-only. For every KernelSU flavour whose daemon does not yet embed a
+# module built for SM-X130, builds with that flavour's own upstream DDK
+# pipeline (same recipe as build-x130-kernel-ko.yml, which produced the
+# working diabl0w KernelSU pair):
+#   1. android16-6.12_kernelsu.ko per flavour (DDK container)
+#   2. that flavour's ksud (aarch64) with the exact .ko embedded
+# Foreign-kerneled daemons hard-freeze SM-X130 (owner-proven: stock module
+# and the bundled BakaSU daemon in 1.3.0), so the app gates those flavours
+# until their pair lands here. Artifacts are committed to
+# artifacts/sm-x130/flavors/<flavour>/ with SHA-256 receipts; wiring a
+# flavour into the app (DfCatalog deviceKsuds pin + asset copy) is a
+# separate, deliberate commit. UNVERIFIED on hardware until a working
+# `su` is observed per flavour.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  KMI: android16-6.12
+  DDK_IMAGE: ghcr.io/ylarod/ddk-min:android16-6.12-20260828
+  TARGET_KERNEL: 6.12.23-android16-5-abX130XXS2BYL2-4k
+
+jobs:
+  build-ko:
+    name: Build ${{ matrix.id }} kernelsu.ko (DDK android16-6.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    fail-fast: false
+    strategy:
+      matrix:
+        include:
+          - id: bakasu
+            repo: https://github.com/Baka-SU/BakaSU.git
+            ref: main
+            make_args: "CONFIG_KSU=m CONFIG_KSU_MULTI_MANAGER_SUPPORT=y CONFIG_KSU_TRACEPOINT_HOOK=y CC=clang make"
+          - id: ksunext
+            repo: https://github.com/KernelSU-Next/KernelSU-Next.git
+            ref: dev
+            make_args: "CONFIG_KSU=m CC=clang make"
+          - id: kowsu
+            repo: https://github.com/KOWX712/KernelSU.git
+            ref: master
+            make_args: "CONFIG_KSU=m CC=clang make KSU_PACKAGE_NAME=com.kowx712.supermanager"
+          - id: sukisu
+            repo: https://codeberg.org/zako_nya/SukiSU.git
+            ref: main
+            make_args: "CONFIG_KSU=m CC=clang make"
+    container:
+      image: ghcr.io/ylarod/ddk-min:android16-6.12-20260828
+      options: --privileged
+    steps:
+      - name: Clone flavour repo
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$FLAVOR_REF" "$FLAVOR_REPO" src
+          git -C src rev-parse HEAD | tee commit.txt
+        env:
+          FLAVOR_REPO: ${{ matrix.repo }}
+          FLAVOR_REF: ${{ matrix.ref }}
+
+      - name: Build kernelsu.ko
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/src" || true
+          cd src/kernel
+          eval "$MAKE_ARGS"
+          test -f kernelsu.ko
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp kernelsu.ko "$GITHUB_WORKSPACE/out/${KMI}_kernelsu.ko"
+          llvm-strip -d "$GITHUB_WORKSPACE/out/${KMI}_kernelsu.ko"
+          ls -l "$GITHUB_WORKSPACE/out"
+        env:
+          MAKE_ARGS: ${{ matrix.make_args }}
+
+      - name: Receipt for ko
+        run: |
+          set -euo pipefail
+          cd out
+          VERMAGIC="$(strings ${KMI}_kernelsu.ko | grep -m1 '^vermagic=' | cut -d= -f2- || true)"
+          {
+            echo "{"
+            echo "  \"flavour\": \"${{ matrix.id }}\","
+            echo "  \"artifact\": \"${KMI}_kernelsu.ko\","
+            echo "  \"sha256\": \"$(sha256sum ${KMI}_kernelsu.ko | cut -d' ' -f1)\","
+            echo "  \"size\": $(stat -c%s ${KMI}_kernelsu.ko),"
+            echo "  \"vermagic\": \"$VERMAGIC\","
+            echo "  \"targetKernel\": \"${TARGET_KERNEL}\","
+            echo "  \"sourceRepo\": \"${{ matrix.repo }}\","
+            echo "  \"sourceRef\": \"${{ matrix.ref }}\","
+            echo "  \"sourceCommit\": \"$(cat ../commit.txt)\","
+            echo "  \"ddkImage\": \"${DDK_IMAGE}\","
+            echo "  \"license\": \"GPL-2.0 (see flavour LICENSE)\""
+            echo "}"
+          } > ko-build-receipt.json
+          cat ko-build-receipt.json
+
+      - name: Upload ko artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: x130-${{ matrix.id }}-ko
+          path: out/
+
+  build-ksud:
+    name: Build ${{ matrix.id }} ksud with embedded SM-X130 kernel.ko
+    needs: build-ko
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    fail-fast: false
+    strategy:
+      matrix:
+        include:
+          - id: bakasu
+            repo: https://github.com/Baka-SU/BakaSU.git
+            ref: main
+          - id: ksunext
+            repo: https://github.com/KernelSU-Next/KernelSU-Next.git
+            ref: dev
+          - id: kowsu
+            repo: https://github.com/KOWX712/KernelSU.git
+            ref: master
+          - id: sukisu
+            repo: https://codeberg.org/zako_nya/SukiSU.git
+            ref: main
+    steps:
+      - name: Clone flavour repo
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$FLAVOR_REF" "$FLAVOR_REPO" src
+          git -C src rev-parse HEAD | tee commit.txt
+        env:
+          FLAVOR_REPO: ${{ matrix.repo }}
+          FLAVOR_REF: ${{ matrix.ref }}
+
+      - name: Download kernelsu.ko artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: x130-${{ matrix.id }}-ko
+          path: ko-artifact
+
+      - name: Embed ko into ksud assets
+        run: |
+          set -euo pipefail
+          cd src
+          mkdir -p userspace/ksud/bin/aarch64
+          cp "$GITHUB_WORKSPACE/ko-artifact/${KMI}_kernelsu.ko" userspace/ksud/bin/aarch64/
+          ls -l userspace/ksud/bin/aarch64/
+
+      - name: Set up Rust + NDK
+        run: |
+          rustup update stable
+          rustup target add aarch64-linux-android
+
+      - name: Set up NDK r29
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r29
+
+      - name: Build ksuinit into ksud assets (when the flavour ships it)
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          cd src
+          if grep -rqs 'name = "ksuinit"' --include=Cargo.toml .; then
+            if [ -f .github/scripts/setup-rust-build.sh ]; then
+              # shellcheck disable=SC1091
+              source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
+            else
+              mkdir -p .cargo
+              printf '[target.aarch64-linux-android]\nlinker = "%s/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"\n' "$ANDROID_NDK_HOME" > .cargo/config.toml
+            fi
+            BUILTINS="$($CLANG_PATH --print-resource-dir 2>/dev/null || echo "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/lib/clang")/lib/linux/libclang_rt.builtins-aarch64-android.a"
+            export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument"
+            [ -f "$BUILTINS" ] && export RUSTFLAGS="$RUSTFLAGS -C link-arg=$BUILTINS"
+            cargo build --package ksuinit --target=aarch64-linux-android --release
+            cp target/aarch64-linux-android/release/ksuinit userspace/ksud/bin/aarch64/
+          else
+            echo "no ksuinit package in this flavour; ksud carries its init some other way"
+          fi
+          ls -l userspace/ksud/bin/aarch64/
+
+      - name: Build ksud (aarch64, embedded ko)
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          cd src
+          if [ -f .github/scripts/setup-rust-build.sh ]; then
+            # shellcheck disable=SC1091
+            source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
+          else
+            mkdir -p .cargo
+            printf '[target.aarch64-linux-android]\nlinker = "%s/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"\n' "$ANDROID_NDK_HOME" > .cargo/config.toml
+            export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument"
+          fi
+          cargo build --target aarch64-linux-android --release --manifest-path ./userspace/ksud/Cargo.toml
+          mkdir -p "$GITHUB_WORKSPACE/out-ksud"
+          cp target/aarch64-linux-android/release/ksud "$GITHUB_WORKSPACE/out-ksud/ksud-${{ matrix.id }}-x130"
+          ls -l "$GITHUB_WORKSPACE/out-ksud"
+
+      - name: Receipt for ksud
+        run: |
+          set -euo pipefail
+          cd out-ksud
+          sha256sum ksud-${{ matrix.id }}-x130 > ksud.sha256
+          {
+            echo "{"
+            echo "  \"flavour\": \"${{ matrix.id }}\","
+            echo "  \"artifact\": \"ksud-${{ matrix.id }}-x130\","
+            echo "  \"sha256\": \"$(sha256sum ksud-${{ matrix.id }}-x130 | cut -d' ' -f1)\","
+            echo "  \"size\": $(stat -c%s ksud-${{ matrix.id }}-x130),"
+            echo "  \"targetKernel\": \"${TARGET_KERNEL}\","
+            echo "  \"embeddedKo\": \"${KMI}_kernelsu.ko\","
+            echo "  \"embeddedKoSha256\": \"$(sha256sum ../ko-artifact/${KMI}_kernelsu.ko | cut -d' ' -f1)\","
+            echo "  \"sourceRepo\": \"${{ matrix.repo }}\","
+            echo "  \"sourceRef\": \"${{ matrix.ref }}\","
+            echo "  \"sourceCommit\": \"$(cat ../commit.txt)\","
+            echo "  \"ddkImage\": \"${DDK_IMAGE}\","
+            echo "  \"license\": \"GPL-2.0 (see flavour LICENSE)\""
+            echo "}"
+          } > ksud-build-receipt.json
+          cat ksud-build-receipt.json
+
+      - name: Upload ksud artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: x130-${{ matrix.id }}-ksud
+          path: out-ksud/
+
+  publish-artifacts:
+    name: Publish flavour artifacts to artifacts/sm-x130/flavors
+    needs: build-ksud
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Lite main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download all flavour artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: x130-*-ksud
+          path: dl-ksud
+
+      - name: Download all ko artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: x130-*-ko
+          path: dl-ko
+
+      - name: Stage artifacts + receipts + SUMMARY
+        run: |
+          set -euo pipefail
+          {
+            echo "# SM-X130 per-flavour device builds (unverified)"
+            echo
+            echo "Built by build-x130-flavor-kernels.yml. Wiring a flavour into the app"
+            echo "(DfCatalog pin + asset copy to app/src/main/assets/df/) is a separate commit."
+            echo "Hardware status: UNVERIFIED per flavour until a working su is observed."
+            echo
+            echo "| Flavour | ksud asset | size | sha256 |"
+            echo "|---|---|---|---|"
+          } > SUMMARY.md
+          for d in dl-ksud/x130-*-ksud; do
+            [ -d "$d" ] || continue
+            fid="$(basename "$d" | sed -E 's/^x130-(.*)-ksud$/\1/')"
+            dest="artifacts/sm-x130/flavors/$fid"
+            mkdir -p "$dest"
+            cp "$d"/ksud-"$fid"-x130 "$dest/"
+            cp "$d"/ksud-build-receipt.json "$d"/ksud.sha256 "$dest/"
+            cp "dl-ko/x130-$fid-ko/${KMI}_kernelsu.ko" "$dest/"
+            cp "dl-ko/x130-$fid-ko/ko-build-receipt.json" "$dest/"
+            size="$(stat -c%s "$dest/ksud-$fid-x130")"
+            sha="$(sha256sum "$dest/ksud-$fid-x130" | cut -d' ' -f1)"
+            echo "| $fid | ksud-$fid-x130 | $size | $sha |" >> SUMMARY.md
+          done
+          mkdir -p artifacts/sm-x130/flavors
+          cp SUMMARY.md artifacts/sm-x130/flavors/SUMMARY.md
+          cat artifacts/sm-x130/flavors/SUMMARY.md
+
+      - name: Commit and push artifacts
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/sm-x130/flavors
+          if git diff --cached --quiet; then
+            echo "no artifact changes"
+          else
+            git commit -m "artifacts(sm-x130): per-flavour device ko+ksud builds (unverified)"
+            git push origin main
+          fi

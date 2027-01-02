@@ -144,34 +144,35 @@ internal object DfCatalog {
         }
         if (firmware == DfPort.x130Firmware) {
             // Root My Galaxy Lite (RGML): SM-X130 BYL2 (gta11wifi). One
-            // DirtyFrag profile per KernelSU flavour, each bound to its own
-            // daemon (and therefore its own embedded kernelsu.ko):
-            // - KernelSU: ksud-x130, the diabl0w daemon rebuilt in CI with
-            //   the device-built android16-6.12 kernelsu.ko embedded.
-            // - KernelSU-Next / BakaSU / KowSU / SukiSU Nova: that flavour's
-            //   bundled daemon from the AZHL asset set (hash-pinned in
-            //   df/catalog.json), each embedding its own flavour ko.
-            // The flavour the user selected is honoured end-to-end (profile,
-            // daemon, manager pairing, installed detection) instead of
-            // forcing one flavour and reporting the others not installed.
+            // DirtyFrag profile per KernelSU flavour, but ONLY for flavours
+            // whose daemon embeds a kernelsu.ko BUILT FOR THIS DEVICE
+            // (DDK android16-6.12, see artifacts/sm-x130). A flavour daemon
+            // built for another kernel (the bundled AZHL ones) hard-freezes
+            // this tablet seconds after the exploit succeeds - owner-proven
+            // with both the stock module and the BakaSU daemon in 1.3.0.
+            // Gated flavours stay selectable in settings; resolving one
+            // fails with an explicit reason instead of running a foreign
+            // module or silently substituting KernelSU. Per-flavour device
+            // builds land via build-x130-flavor-kernels.yml (artifacts in
+            // artifacts/sm-x130/flavors/); wiring one is adding its pin here.
+            val deviceKsuds: Map<KernelSuFlavor, RemoteArtifact> = mapOf(
+                KernelSuFlavor.Default to RemoteArtifact(
+                    DF_X130_KSUD_ASSET, DF_X130_KSUD_SIZE, sha256 = DF_X130_KSUD_SHA256,
+                ),
+            )
             val identity = JSONArray(listOf(firmware.model, firmware.device, firmware.incremental,
                 firmware.kernelRelease, firmware.sdk, firmware.abi, firmware.pageSize)).toString()
             val identityHash = MessageDigest.getInstance("SHA-256")
                 .digest(identity.toByteArray(Charsets.UTF_8)).toHex()
             val templates = bundled.filter { it.firmware == DfPort.firmwares.getValue("bzig") }
-            return templates.map { template ->
-                val ksud = if (template.flavor == KernelSuFlavor.Default) {
-                    RemoteArtifact(DF_X130_KSUD_ASSET, DF_X130_KSUD_SIZE, sha256 = DF_X130_KSUD_SHA256)
-                } else {
-                    template.kernelSu
-                }
+            return templates.filter { it.flavor in deviceKsuds }.map { template ->
                 template.copy(
                     profileId = "df-x130-$identityHash-${template.flavor.id}",
                     displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / ${template.flavor.label} (experimental, unverified)",
                     models = setOf(firmware.model),
                     kernelVersions = setOf(firmware.kernelRelease),
-                    kernelSu = ksud,
-                    kernelSuVersion = if (template.flavor == KernelSuFlavor.Default) null else template.kernelSuVersion,
+                    kernelSu = deviceKsuds.getValue(template.flavor),
+                    kernelSuVersion = null,
                     firmware = firmware,
                     sourceLabel = "SM-X130 experimental DirtyFrag (Lite)",
                 )

@@ -197,6 +197,15 @@ internal object AutoRootSupport {
     fun shouldRunForBoot(context: Context, bootToken: String): Boolean =
         verifiedBootToken(context) != bootToken
 
+    /** Whether any install was ever verified on this device (receipt exists, any boot). */
+    fun hasVerifiedReceipt(context: Context): Boolean = state(context).hasReceipt()
+
+    /** Whether the stored receipt belongs to the boot that is running right now. */
+    fun verifiedThisBoot(context: Context): Boolean {
+        val token = currentBootToken() ?: return false
+        return state(context).verifiedBoot() == token
+    }
+
     /** Records that root was verified in [bootToken], which is what stops a re-run within it. */
     fun markVerifiedForBoot(context: Context, bootToken: String) = state(context).markVerified(bootToken)
 
