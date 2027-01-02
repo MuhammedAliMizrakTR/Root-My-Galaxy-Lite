@@ -19,8 +19,8 @@ on:
       publish:
         description: "Publish a GitHub Release with Lite + Helper APKs (target must be both)"
         type: choice
-        options: [no, yes]
-        default: no
+        options: ["no", "yes"]
+        default: "no"
 
 permissions:
   contents: read
