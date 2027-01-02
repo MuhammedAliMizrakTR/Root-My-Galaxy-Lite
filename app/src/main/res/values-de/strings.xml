@@ -824,7 +824,7 @@
     <string name="d2_setup_steps">Root wird einmal benötigt, um den Helfer vorzubereiten. Starte das Telefon bei Aufforderung neu und kehre danach hierher zurück, um die Einrichtung abzuschließen.</string>
     <string name="d2_install_steps">Installiere den mitgelieferten Helfer und starte danach das Telefon neu, um die Einrichtung abzuschließen.</string>
     <string name="d2_prepare">Helfer einrichten</string>
-    <string name="d2_prepare_confirm">Dem signierten Helfer Android-Systemrechte gewähren? Die Einrichtung nutzt Root, um Androids Zertifikatsvertrauen zu aktualisieren. Andere Apps, die mit demselben RMGU-Schlüssel signiert sind, können diese Rechte ebenfalls erhalten. Starte das Telefon bei Aufforderung sofort neu.</string>
+    <string name="d2_prepare_confirm">Dem signierten Helfer Android-Systemrechte gewähren? Die Einrichtung nutzt Root, um Androids Zertifikatsvertrauen zu aktualisieren. Andere Apps, die mit demselben Root My Galaxy Lite-Schlüssel signiert sind, können diese Rechte ebenfalls erhalten. Starte das Telefon bei Aufforderung sofort neu.</string>
     <string name="d2_remove_confirm">Den Helfer und seine Einrichtungsberechtigungen entfernen? Root ist erforderlich. Starte danach das Telefon neu, um das Entfernen abzuschließen.</string>
     <string name="d2_continue">Weiter</string>
     <string name="d2_install">Helfer installieren</string>
@@ -834,7 +834,7 @@
     <string name="d2_activation_needed">Schließe die Einrichtung ab und schalte danach den Schalter ein</string>
     <string name="d2_install_failed">Das Installationsprogramm des Helfers konnte nicht geöffnet werden. Starte das Telefon neu und versuche es erneut.</string>
     <string name="d2_remove">Helfer entfernen</string>
-    <string name="d2_root_required">Aktiviere Root und gewähre RMGU Root-Zugriff. Versuche es dann erneut.</string>
+    <string name="d2_root_required">Aktiviere Root und gewähre Root My Galaxy Lite Root-Zugriff. Versuche es dann erneut.</string>
     <string name="d2_reboot">Telefon neu starten</string>
     <string name="d2_reboot_manual">Starte das Telefon über sein Ein/Aus-Menü neu. Ein Soft-Neustart schließt die Einrichtung nicht ab.</string>
     <string name="d2_commit_uncertain">Die Einrichtung wurde geändert, konnte aber nicht abgeschlossen werden. Starte das Telefon neu, bevor du fortfährst.</string>

@@ -5,11 +5,11 @@ import android.system.Os
 import java.io.File
 import java.security.MessageDigest
 
-/** CVE-2026-99491 profiles imported from 1Root-S26 v1.2.
+/** CVE-2026-99491 profiles imported for other devices.
  *
  * An exact uname uses that profile, whatever firmware incremental the
  * device reports (SM-S948U1 reports S948U1UES7BZL5 on the USQS7BZL5 kernel).
- * Any other S26 Ultra uname with the same GKI prebuilt id shares that
+ * Any other SM-X130 uname with the same GKI prebuilt id shares that
  * prebuilt's offsets. Staging rewrites only the `release=` line so the
  * native check still sees the running kernel. A different prebuilt is
  * refused rather than given these offsets.
@@ -89,6 +89,9 @@ internal object Cve99491Catalog {
     private val releaseShape = Regex("^6\\.12\\.69-android16-\\d+-p([0-9a-f]{7,16})-abogki\\S+-4k$")
 
     fun forKernel(release: String): RuntimeProfile? {
+        // Root My Galaxy Lite is DirtyFrag-only; the CVE-2026-99491 route
+        // is disabled and its payloads are not shipped.
+        if (true) return null
         profiles.singleOrNull { it.release == release }?.let { return it }
         val prebuilt = gkiPrebuilt(release) ?: return null
         return profiles.firstOrNull { gkiPrebuilt(it.release) == prebuilt }

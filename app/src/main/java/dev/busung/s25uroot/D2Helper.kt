@@ -156,9 +156,45 @@ internal object D2Helper {
             Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1) == p.getInt("helper_count", -2)
     }
 
+    /**
+     * The Helper APK of this app's latest GitHub release, or null when it
+     * cannot be fetched. Root My Galaxy Lite releases carry
+     * RootMyGalaxyLiteHelper.apk as a stable asset name, so "install the
+     * helper" installs the newest published helper instead of silently
+     * keeping an older embedded copy. The caller still verifies the bytes
+     * against the embedded identity metadata and falls back to the
+     * embedded APK on any mismatch, so a stale release can never install
+     * a helper this app build does not recognise.
+     */
+    private fun downloadLatestHelper(): ByteArray? = runCatching {
+        val connection = java.net.URL(
+            "https://github.com/MuhammedAliMizrakTR/Root-My-Galaxy-Lite/releases/latest/download/RootMyGalaxyLiteHelper.apk",
+        ).openConnection() as java.net.HttpURLConnection
+        try {
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 30_000
+            connection.setRequestProperty("User-Agent", "RootMyGalaxyLite-HelperSetup")
+            if (connection.responseCode != java.net.HttpURLConnection.HTTP_OK) return null
+            val data = connection.inputStream.use { it.readBytes() }
+            data.takeIf { it.isNotEmpty() && it.size <= 16 * 1024 * 1024 }
+        } finally {
+            connection.disconnect()
+        }
+    }.getOrNull()
+
     suspend fun installer(context: Context): Intent = withContext(Dispatchers.IO) {
         val expected = metadata(context)
-        val bytes = context.assets.open(D2Protocol.ASSET).use { it.readBytes() }
+        val embedded = context.assets.open(D2Protocol.ASSET).use { it.readBytes() }
+        val downloaded = downloadLatestHelper()
+        val bytes = if (
+            downloaded != null &&
+                downloaded.size.toLong() == expected.getLong("size") &&
+                hex(MessageDigest.getInstance("SHA-256").digest(downloaded)) == expected.getString("sha256")
+        ) {
+            downloaded
+        } else {
+            embedded
+        }
         require(bytes.size.toLong() == expected.getLong("size") &&
             hex(MessageDigest.getInstance("SHA-256").digest(bytes)) == expected.getString("sha256")) {
             "Embedded helper integrity check failed"

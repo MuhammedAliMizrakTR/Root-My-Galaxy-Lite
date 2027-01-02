@@ -819,7 +819,7 @@
     <string name="d2_setup_steps">準備輔助程式時需要使用一次 root 許可權。收到提示後請重新啟動，然後返回此處完成設定。</string>
     <string name="d2_install_steps">請安裝隨附的輔助程式，然後重新啟動手機以完成設定。</string>
     <string name="d2_prepare">設定輔助程式</string>
-    <string name="d2_prepare_confirm">是否允許已簽署的輔助程式以 Android 系統許可權執行？設定過程會使用 root 更新 Android 的憑證信任設定。使用同一 RMGU 金鑰簽署的其他應用程式也可能取得這些許可權。收到提示後，請立即重新啟動。</string>
+    <string name="d2_prepare_confirm">是否允許已簽署的輔助程式以 Android 系統許可權執行？設定過程會使用 root 更新 Android 的憑證信任設定。使用同一 Root My Galaxy Lite 金鑰簽署的其他應用程式也可能取得這些許可權。收到提示後，請立即重新啟動。</string>
     <string name="d2_remove_confirm">是否移除輔助程式及其設定許可權？此操作需要 root。操作後請重新啟動手機，以完成移除。</string>
     <string name="d2_continue">繼續</string>
     <string name="d2_install">安裝輔助程式</string>
@@ -829,7 +829,7 @@
     <string name="d2_activation_needed">請先完成設定，再開啟開關</string>
     <string name="d2_install_failed">無法開啟輔助程式安裝程式。請重新啟動手機後重試。</string>
     <string name="d2_remove">移除輔助程式</string>
-    <string name="d2_root_required">請啟用 root 並為 RMGU 授予 root 許可權，然後重試。</string>
+    <string name="d2_root_required">請啟用 root 並為 Root My Galaxy Lite 授予 root 許可權，然後重試。</string>
     <string name="d2_reboot">重新啟動手機</string>
     <string name="d2_reboot_manual">請透過手機電源選單重新啟動。軟重新啟動無法完成設定。</string>
     <string name="d2_commit_uncertain">設定已發生變更，但未能完成。繼續前請重新啟動手機。</string>

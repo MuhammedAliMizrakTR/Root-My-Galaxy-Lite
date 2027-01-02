@@ -819,7 +819,7 @@
     <string name="d2_setup_steps">ヘルパーの準備に1回だけroot権限が必要です。指示されたら再起動し、その後ここに戻って設定を完了してください。</string>
     <string name="d2_install_steps">同梱のヘルパーをインストールし、端末を再起動して設定を完了してください。</string>
     <string name="d2_prepare">ヘルパーを設定</string>
-    <string name="d2_prepare_confirm">署名済みヘルパーがAndroidのシステム権限で実行されることを許可しますか？設定ではroot権限を使ってAndroidの証明書の信頼設定を更新します。同じRMGUキーで署名された他のアプリも、これらの権限を取得できるようになります。指示されたら直ちに再起動してください。</string>
+    <string name="d2_prepare_confirm">署名済みヘルパーがAndroidのシステム権限で実行されることを許可しますか？設定ではroot権限を使ってAndroidの証明書の信頼設定を更新します。同じRoot My Galaxy Liteキーで署名された他のアプリも、これらの権限を取得できるようになります。指示されたら直ちに再起動してください。</string>
     <string name="d2_remove_confirm">ヘルパーと設定時に付与した権限を削除しますか？root権限が必要です。削除を完了するには、その後端末を再起動してください。</string>
     <string name="d2_continue">続行</string>
     <string name="d2_install">ヘルパーをインストール</string>
@@ -829,7 +829,7 @@
     <string name="d2_activation_needed">設定を完了してからスイッチをオンにしてください</string>
     <string name="d2_install_failed">ヘルパーのインストーラーを開けませんでした。端末を再起動してから再試行してください。</string>
     <string name="d2_remove">ヘルパーを削除</string>
-    <string name="d2_root_required">rootを有効にし、RMGUにroot権限を付与してから再試行してください。</string>
+    <string name="d2_root_required">rootを有効にし、Root My Galaxy Liteにroot権限を付与してから再試行してください。</string>
     <string name="d2_reboot">端末を再起動</string>
     <string name="d2_reboot_manual">端末の電源メニューから再起動してください。ソフト再起動では設定は完了しません。</string>
     <string name="d2_commit_uncertain">設定は変更されましたが、完了できませんでした。続行する前に端末を再起動してください。</string>

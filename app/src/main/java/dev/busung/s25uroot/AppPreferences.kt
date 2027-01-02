@@ -360,8 +360,10 @@ object AppPreferences {
         editor.commit()
     }
 
-    fun shizukuMode(context: Context): Boolean =
-        prefs(context).getBoolean(SHIZUKU_MODE, true)
+    // Root My Galaxy Lite is DirtyFrag-only: runs are app-local and never
+    // use Shizuku. The stored preference is ignored so no screen, boot
+    // path or helper flow can re-enable a Shizuku transport.
+    fun shizukuMode(context: Context): Boolean = false
 
     fun setShizukuMode(context: Context, enabled: Boolean) {
         prefs(context).edit()
@@ -703,8 +705,7 @@ object AppPreferences {
     }
 
     /** Whether Shizuku is started at boot through KernelSU, once the device already has root. */
-    fun shizukuBootMode(context: Context): Boolean =
-        prefs(context).getBoolean(SHIZUKU_BOOT_MODE, false)
+    fun shizukuBootMode(context: Context): Boolean = false
 
     fun setShizukuBootMode(context: Context, enabled: Boolean) {
         prefs(context).edit()

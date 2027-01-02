@@ -65,7 +65,7 @@ internal object AzhlPort {
 
     fun identityRefusal(snapshot: DeviceSnapshot): String? =
         if (identity.matches(snapshot)) null else
-            "This root method requires SM-S948B / S948BXXS4AZHL and its exact Android 16, 4 KB kernel."
+            "Root My Galaxy Lite (RGML) supports only SM-X130 (gta11wifi) on X130XXS2BYL2 with its exact Android 16, 4 KB kernel."
 
 }
 

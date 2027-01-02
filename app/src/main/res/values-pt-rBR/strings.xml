@@ -829,7 +829,7 @@
     <string name="d2_setup_steps">O root é necessário uma vez para preparar o auxiliar. Reinicie quando solicitado e volte aqui para concluir a configuração.</string>
     <string name="d2_install_steps">Instale o auxiliar incluído e reinicie o telefone para concluir a configuração.</string>
     <string name="d2_prepare">Configurar auxiliar</string>
-    <string name="d2_prepare_confirm">Permitir que o auxiliar assinado seja executado com privilégios de sistema Android? A configuração usa root para atualizar a confiança em certificados do Android. Outros apps assinados com a mesma chave RMGU também poderão obter esses privilégios. Reinicie imediatamente quando solicitado.</string>
+    <string name="d2_prepare_confirm">Permitir que o auxiliar assinado seja executado com privilégios de sistema Android? A configuração usa root para atualizar a confiança em certificados do Android. Outros apps assinados com a mesma chave Root My Galaxy Lite também poderão obter esses privilégios. Reinicie imediatamente quando solicitado.</string>
     <string name="d2_remove_confirm">Remover o auxiliar e as permissões da configuração? É necessário root. Reinicie o telefone depois para concluir a remoção.</string>
     <string name="d2_continue">Continuar</string>
     <string name="d2_install">Instalar auxiliar</string>
@@ -839,7 +839,7 @@
     <string name="d2_activation_needed">Conclua a configuração e ative o interruptor</string>
     <string name="d2_install_failed">Não foi possível abrir o instalador do auxiliar. Reinicie o telefone e tente novamente.</string>
     <string name="d2_remove">Remover auxiliar</string>
-    <string name="d2_root_required">Ative o root e conceda acesso root ao RMGU; depois, tente novamente.</string>
+    <string name="d2_root_required">Ative o root e conceda acesso root ao Root My Galaxy Lite; depois, tente novamente.</string>
     <string name="d2_reboot">Reiniciar telefone</string>
     <string name="d2_reboot_manual">Use o menu de energia do telefone para reiniciar. Uma reinicialização do espaço do usuário não concluirá a configuração.</string>
     <string name="d2_commit_uncertain">A configuração foi alterada, mas não pôde ser concluída. Reinicie o telefone antes de continuar.</string>

@@ -878,7 +878,7 @@ Hold Power and Volume Down together for 7 seconds to restart it from there.</str
     <string name="d2_setup_steps">Root is needed once to prepare the helper. Restart when prompted, then return here to finish setup.</string>
     <string name="d2_install_steps">Install the included helper, then restart your phone to finish setup.</string>
     <string name="d2_prepare">Set up helper</string>
-    <string name="d2_prepare_confirm">Allow the signed helper to run with Android system privileges? Setup uses root to update Android’s certificate trust. Other apps signed with the same RMGU key can also gain those privileges. Restart immediately when prompted.</string>
+    <string name="d2_prepare_confirm">Allow the signed helper to run with Android system privileges? Setup uses root to update Android’s certificate trust. Other apps signed with the same Root My Galaxy Lite key can also gain those privileges. Restart immediately when prompted.</string>
     <string name="d2_remove_confirm">Remove the helper and its setup permissions? Root is required. Restart your phone afterward to finish removal.</string>
     <string name="d2_continue">Continue</string>
     <string name="d2_install">Install helper</string>
@@ -888,7 +888,7 @@ Hold Power and Volume Down together for 7 seconds to restart it from there.</str
     <string name="d2_activation_needed">Finish setup, then turn on the switch</string>
     <string name="d2_install_failed">Could not open the helper installer. Restart your phone and try again.</string>
     <string name="d2_remove">Remove helper</string>
-    <string name="d2_root_required">Activate root and grant RMGU root access, then try again.</string>
+    <string name="d2_root_required">Activate root and grant Root My Galaxy Lite root access, then try again.</string>
     <string name="d2_reboot">Restart phone</string>
     <string name="d2_reboot_manual">Use your phone’s power menu to restart. A soft reboot will not finish setup.</string>
     <string name="d2_commit_uncertain">Setup changed, but could not finish. Restart your phone before continuing.</string>

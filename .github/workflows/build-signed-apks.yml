@@ -240,6 +240,7 @@ jobs:
           mkdir -p release-assets
           cp dl-lite/*.apk "release-assets/RootMyGalaxyLite-${VERSION_NAME}.apk"
           cp dl-helper/*.apk "release-assets/RootMyGalaxyLiteHelper-${VERSION_NAME}.apk"
+          cp dl-helper/*.apk "release-assets/RootMyGalaxyLiteHelper.apk"
           (cd release-assets && sha256sum *.apk > SHA256SUMS)
           cat > release-notes.md <<EOF
           # Root My Galaxy Lite ${VERSION_NAME}
@@ -248,7 +249,7 @@ jobs:
 
           - **Root My Galaxy Lite APK**: DirtyFrag (CVE-2026-43284) yolu, Xorpix köprü .ko'su + bu cihaza özel derlenmiş KernelSU \`kernelsu.ko\` gömülü \`ksud-x130\`. Stock modül bu tablette exploit SUCCESS sonrası hard-freeze yapıyordu; proper ko bunun yerine geçti — **henüz cihazda doğrulanmadı (unverified candidate).**
           - **Root My Galaxy Lite Helper APK**: signed-boot helper v5 (Root-before-first-unlock / Keep Odin reachable). Uygulama içinden gömülü kopya da kurulabilir; bu asset elle kurulum içindir.
-          - GhostLock (CVE-2026-43499) yalnızca B planı; bu sürümde SM-X130'a bağlı değildir.
+          - GhostLock/AZHL ve Shizuku yolları kaldırıldı; uygulama DirtyFrag-only çalışır.
           - Bootloader kilitli kalır, Knox 0x0; boot/recovery/vbmeta yazması yok.
 
           Kurulum: Lite APK'yı kur → diabl0w KernelSU manager kur → full reboot → tek DirtyFrag denemesi. Başarısızsa full reboot et, tekrarlama; logu sakla.
@@ -266,6 +267,6 @@ jobs:
             gh release edit "$TAG" --title "Root My Galaxy Lite $TAG" --notes-file release-notes.md
             gh release upload "$TAG" release-assets/*.apk release-assets/SHA256SUMS --clobber
           else
-            gh release create "$TAG" release-assets/RootMyGalaxyLite-${TAG}.apk release-assets/RootMyGalaxyLiteHelper-${TAG}.apk release-assets/SHA256SUMS --title "Root My Galaxy Lite $TAG" --notes-file release-notes.md
+            gh release create "$TAG" release-assets/RootMyGalaxyLite-${TAG}.apk release-assets/RootMyGalaxyLiteHelper-${TAG}.apk release-assets/RootMyGalaxyLiteHelper.apk release-assets/SHA256SUMS --title "Root My Galaxy Lite $TAG" --notes-file release-notes.md
           fi
           gh release view "$TAG" --json url,tagName -q '"\(.tagName) \(.url)"'
