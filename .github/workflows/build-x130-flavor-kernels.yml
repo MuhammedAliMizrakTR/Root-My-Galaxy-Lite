@@ -85,7 +85,7 @@ jobs:
     name: Build bakasu ksud with embedded SM-X130 kernel.ko
     needs: build-ko-bakasu
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Clone flavour repo
         run: |
@@ -107,9 +107,10 @@ jobs:
           cp "$GITHUB_WORKSPACE/ko-artifact/${KMI}_kernelsu.ko" userspace/ksud/bin/aarch64/
           ls -l userspace/ksud/bin/aarch64/
 
-      - name: Set up Rust + NDK
+      - name: Set up Rust nightly + NDK
         run: |
-          rustup update stable
+          rustup toolchain install nightly --profile minimal --component rust-src
+          rustup default nightly
           rustup target add aarch64-linux-android
 
       - name: Set up NDK r29
@@ -118,46 +119,40 @@ jobs:
         with:
           ndk-version: r29
 
-      - name: Build ksuinit into ksud assets (when the flavour ships it)
+      - name: Build ksuinit into ksud assets (upstream ksuinit.yml recipe)
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           set -euo pipefail
           cd src
-          if grep -rqs 'name = "ksuinit"' --include=Cargo.toml .; then
-            if [ -f .github/scripts/setup-rust-build.sh ]; then
-              # shellcheck disable=SC1091
-              source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
-            else
-              mkdir -p .cargo
-              printf '[target.aarch64-linux-android]\nlinker = "%s/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"\n' "$ANDROID_NDK_HOME" > .cargo/config.toml
-              export CLANG_PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
-            fi
-            BUILTINS="$($CLANG_PATH --print-resource-dir 2>/dev/null || echo "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/lib/clang")/lib/linux/libclang_rt.builtins-aarch64-android.a"
-            export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument"
-            [ -f "$BUILTINS" ] && export RUSTFLAGS="$RUSTFLAGS -C link-arg=$BUILTINS"
-            cargo build --package ksuinit --target=aarch64-linux-android --release
-            cp target/aarch64-linux-android/release/ksuinit userspace/ksud/bin/aarch64/
-          else
-            echo "no ksuinit package in this flavour; ksud carries its init some other way"
-          fi
-          ls -l userspace/ksud/bin/aarch64/
+          source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
+          BUILTINS="$($CLANG_PATH --print-resource-dir)/lib/linux/libclang_rt.builtins-aarch64-android.a"
+          test -f "$BUILTINS"
+          export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument -C link-arg=$BUILTINS"
+          cd userspace/ksuinit
+          cargo build --package ksuinit --target=aarch64-linux-android --release
+          cp target/aarch64-linux-android/release/ksuinit ../ksud/bin/aarch64/
+          ls -l ../ksud/bin/aarch64/
+
+      - name: Setup cargo-ndk + LKM bootstrap (upstream ksud.yml recipe)
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          cargo install cargo-ndk --locked
+          cd src
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --target=aarch64-linux-gnu -c -nostdlib \
+            -o userspace/ksud/.lkm_image_bootstrap.o \
+            userspace/ksud/src/lkm_image_bootstrap.S
+          ls -l userspace/ksud/.lkm_image_bootstrap.o
 
       - name: Build ksud (aarch64, embedded ko)
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           set -euo pipefail
-          cd src
-          if [ -f .github/scripts/setup-rust-build.sh ]; then
-            # shellcheck disable=SC1091
-            source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
-          else
-            mkdir -p .cargo
-            printf '[target.aarch64-linux-android]\nlinker = "%s/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"\n' "$ANDROID_NDK_HOME" > .cargo/config.toml
-            export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument"
-          fi
-          cargo build --target aarch64-linux-android --release --manifest-path ./userspace/ksud/Cargo.toml
+          cd src/userspace/ksud
+          cargo ndk b -P 26 -t aarch64-linux-android -r -Z build-std-features="optimize_for_size" -Z trim-paths
           mkdir -p "$GITHUB_WORKSPACE/out-ksud"
           cp target/aarch64-linux-android/release/ksud "$GITHUB_WORKSPACE/out-ksud/ksud-bakasu-x130"
           ls -l "$GITHUB_WORKSPACE/out-ksud"
@@ -190,6 +185,7 @@ jobs:
         with:
           name: x130-bakasu-ksud
           path: out-ksud/
+
   build-ko-ksunext:
     name: Build ksunext kernelsu.ko (DDK android16-6.12)
     runs-on: ubuntu-latest
@@ -247,7 +243,7 @@ jobs:
     name: Build ksunext ksud with embedded SM-X130 kernel.ko
     needs: build-ko-ksunext
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Clone flavour repo
         run: |
@@ -273,6 +269,7 @@ jobs:
         run: |
           rustup update stable
           rustup target add aarch64-linux-android
+          rustup toolchain install nightly-2026-09-23 --profile minimal --component rust-src
 
       - name: Set up NDK r29
         uses: nttld/setup-ndk@v1
@@ -280,48 +277,46 @@ jobs:
         with:
           ndk-version: r29
 
-      - name: Build ksuinit into ksud assets (when the flavour ships it)
+      - name: Build ksuinit into ksud assets (upstream ksuinit.yml recipe)
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           set -euo pipefail
+          LLVM_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CLANG_PATH="$LLVM_BIN/aarch64-linux-android26-clang"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CLANG_PATH"
+          BUILTINS="$($CLANG_PATH --print-resource-dir)/lib/linux/libclang_rt.builtins-aarch64-android.a"
+          export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument -C link-arg=$BUILTINS"
+          cd src/userspace/ksuinit
+          cargo build --target=aarch64-linux-android --release
+          cp target/aarch64-linux-android/release/ksuinit ../ksud/bin/aarch64/
+          ls -l ../ksud/bin/aarch64/
+
+      - name: Install cross + LKM bootstrap (upstream ksud.yml recipe)
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          RUSTFLAGS="" cargo install cross --git https://github.com/cross-rs/cross --rev 66845c1
           cd src
-          if grep -rqs 'name = "ksuinit"' --include=Cargo.toml .; then
-            if [ -f .github/scripts/setup-rust-build.sh ]; then
-              # shellcheck disable=SC1091
-              source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
-            else
-              mkdir -p .cargo
-              printf '[target.aarch64-linux-android]\nlinker = "%s/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"\n' "$ANDROID_NDK_HOME" > .cargo/config.toml
-              export CLANG_PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
-            fi
-            BUILTINS="$($CLANG_PATH --print-resource-dir 2>/dev/null || echo "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/lib/clang")/lib/linux/libclang_rt.builtins-aarch64-android.a"
-            export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument"
-            [ -f "$BUILTINS" ] && export RUSTFLAGS="$RUSTFLAGS -C link-arg=$BUILTINS"
-            cargo build --package ksuinit --target=aarch64-linux-android --release
-            cp target/aarch64-linux-android/release/ksuinit userspace/ksud/bin/aarch64/
-          else
-            echo "no ksuinit package in this flavour; ksud carries its init some other way"
-          fi
-          ls -l userspace/ksud/bin/aarch64/
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --target=aarch64-linux-gnu -c -nostdlib \
+            -o userspace/ksud/.lkm_image_bootstrap.o \
+            userspace/ksud/src/lkm_image_bootstrap.S
+          ls -l userspace/ksud/.lkm_image_bootstrap.o
 
       - name: Build ksud (aarch64, embedded ko)
-        env:
-          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           set -euo pipefail
           cd src
-          if [ -f .github/scripts/setup-rust-build.sh ]; then
-            # shellcheck disable=SC1091
-            source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
-          else
-            mkdir -p .cargo
-            printf '[target.aarch64-linux-android]\nlinker = "%s/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"\n' "$ANDROID_NDK_HOME" > .cargo/config.toml
-            export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument"
-          fi
-          cargo build --target aarch64-linux-android --release --manifest-path ./userspace/ksud/Cargo.toml
+          CROSS_NO_WARNINGS=0 cross build --target aarch64-linux-android --release --manifest-path ./userspace/ksud/Cargo.toml
           mkdir -p "$GITHUB_WORKSPACE/out-ksud"
-          cp target/aarch64-linux-android/release/ksud "$GITHUB_WORKSPACE/out-ksud/ksud-ksunext-x130"
+          BIN=""
+          for cand in target/aarch64-linux-android/release/ksud userspace/ksud/target/aarch64-linux-android/release/ksud; do
+            if [ -f "$cand" ]; then BIN="$cand"; break; fi
+          done
+          if [ -z "$BIN" ]; then BIN="$(find . -path '*/release/ksud' -type f | head -n1)"; fi
+          test -n "$BIN" && test -f "$BIN"
+          cp "$BIN" "$GITHUB_WORKSPACE/out-ksud/ksud-ksunext-x130"
           ls -l "$GITHUB_WORKSPACE/out-ksud"
 
       - name: Receipt for ksud
@@ -352,6 +347,7 @@ jobs:
         with:
           name: x130-ksunext-ksud
           path: out-ksud/
+
   build-ko-kowsu:
     name: Build kowsu kernelsu.ko (DDK android16-6.12)
     runs-on: ubuntu-latest
