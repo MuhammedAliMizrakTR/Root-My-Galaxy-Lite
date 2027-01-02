@@ -42,7 +42,7 @@ object AppUpdater {
             val connection = URL("$GITHUB_API/releases/latest").openConnection() as HttpURLConnection
             try {
                 connection.requestMethod = "GET"
-                connection.setRequestProperty("User-Agent", "RootMyGalaxyUltra/${BuildConfig.VERSION_NAME}")
+                connection.setRequestProperty("User-Agent", "RootMyGalaxyLite/${BuildConfig.VERSION_NAME}")
                 connection.setRequestProperty("Accept", "application/vnd.github+json")
                 connection.connectTimeout = 10_000
                 connection.readTimeout = 10_000
@@ -54,13 +54,21 @@ object AppUpdater {
                 if (tag.isBlank()) return@withContext null
                 var apkUrl: String? = null
                 json.optJSONArray("assets")?.let { assets ->
+                    // The Lite release carries the Helper APK next to the app APK;
+                    // never offer the Helper (a system-process companion with no
+                    // launcher) as the app update. Prefer the Lite app asset.
+                    var fallback: String? = null
                     for (i in 0 until assets.length()) {
                         val asset = assets.getJSONObject(i)
-                        if (asset.optString("name").endsWith(".apk")) {
-                            apkUrl = asset.optString("browser_download_url").ifEmpty { null }
+                        val name = asset.optString("name")
+                        val url = asset.optString("browser_download_url").ifEmpty { null }
+                        if (name.endsWith(".apk") && fallback == null) fallback = url
+                        if (name.endsWith(".apk") && !name.contains("Helper", ignoreCase = true)) {
+                            apkUrl = url
                             break
                         }
                     }
+                    if (apkUrl == null) apkUrl = fallback
                 }
                 UpdateInfo(
                     versionName = tag,
@@ -125,7 +133,7 @@ object AppUpdater {
             val connection = URL(url).openConnection() as HttpURLConnection
             try {
                 connection.requestMethod = "GET"
-                connection.setRequestProperty("User-Agent", "RootMyGalaxyUltra/${BuildConfig.VERSION_NAME}")
+                connection.setRequestProperty("User-Agent", "RootMyGalaxyLite/${BuildConfig.VERSION_NAME}")
                 connection.connectTimeout = 15_000
                 connection.readTimeout = 30_000
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) return@withContext null
