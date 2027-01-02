@@ -260,7 +260,7 @@ class PayloadRepository(private val context: Context) {
         // SM-X130: flavours without a device-built module are gated on purpose (a foreign
         // module hard-freezes this tablet). Name that instead of a generic "no payload", so
         // the screen explains why BakaSU etc. cannot run here yet rather than looking broken.
-        if (DfPort.firmwareFor(snapshot) == DfPort.x130Firmware && flavor != KernelSuFlavor.Default) {
+        if (DfPort.firmwareFor(snapshot) == DfPort.x130Firmware && flavor == KernelSuFlavor.SukiSu) {
             return context.getString(R.string.repo_x130_flavor_gated, flavor.label)
         }
         val headline = context.getString(R.string.repo_no_selected_backend, flavor.label, TargetGap.describe(snapshot))
