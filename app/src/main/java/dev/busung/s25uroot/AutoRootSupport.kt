@@ -66,7 +66,10 @@ internal fun bootPayloadNeedsShell(
 ): Boolean = ((if (preferAttempted) attempted else null) ?: cached)
     ?.routePolicy
     ?.prefersShellTransport
-    ?: true
+    // Root My Galaxy Lite ships DirtyFrag-only payloads, which run
+    // app-local with no shell transport; an unread descriptor must not
+    // hold a boot run waiting for Shizuku that this app never uses.
+    ?: false
 
 /** The root-on-boot delay the user picked. Every method honors it, including DirtyFrag. */
 @Suppress("UNUSED_PARAMETER")

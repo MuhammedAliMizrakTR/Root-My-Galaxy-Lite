@@ -85,7 +85,7 @@ internal fun susfsTargetFor(device: DeviceSnapshot): SusfsTarget {
         return SusfsTarget.Unsupported("SusFS is built for Samsung devices.")
     }
     if (!susfsFamilyModel.matches(device.model) && device.device !in susfsFamilyDevices) {
-        return SusfsTarget.Unsupported("SusFS is built for the Samsung Galaxy S26 family.")
+        return SusfsTarget.Unsupported("SusFS is built for the SM-X130 family.")
     }
     if (device.machine != "aarch64" || device.abi != "arm64-v8a" || device.pageSize != 4096L) {
         return SusfsTarget.Unsupported("SusFS requires an ARM64 kernel with 4 KB pages.")

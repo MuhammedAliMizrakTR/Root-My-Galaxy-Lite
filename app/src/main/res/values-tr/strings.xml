@@ -824,7 +824,7 @@
     <string name="d2_setup_steps">Yardımcıyı hazırlamak için bir kez root gerekir. İstendiğinde yeniden başlatın ve kurulumu tamamlamak için buraya dönün.</string>
     <string name="d2_install_steps">Birlikte gelen yardımcıyı yükleyin, ardından kurulumu tamamlamak için telefonu yeniden başlatın.</string>
     <string name="d2_prepare">Yardımcıyı kur</string>
-    <string name="d2_prepare_confirm">İmzalı yardımcının Android sistem ayrıcalıklarıyla çalışmasına izin verilsin mi? Kurulum, Android’in sertifika güvenini güncellemek için root kullanır. Aynı RMGU anahtarıyla imzalanmış diğer uygulamalar da bu ayrıcalıkları kazanabilir. İstendiğinde hemen yeniden başlatın.</string>
+    <string name="d2_prepare_confirm">İmzalı yardımcının Android sistem ayrıcalıklarıyla çalışmasına izin verilsin mi? Kurulum, Android’in sertifika güvenini güncellemek için root kullanır. Aynı Root My Galaxy Lite anahtarıyla imzalanmış diğer uygulamalar da bu ayrıcalıkları kazanabilir. İstendiğinde hemen yeniden başlatın.</string>
     <string name="d2_remove_confirm">Yardımcı ve kurulum izinleri kaldırılsın mı? Root gerekir. Kaldırmayı tamamlamak için sonrasında telefonu yeniden başlatın.</string>
     <string name="d2_continue">Devam et</string>
     <string name="d2_install">Yardımcıyı yükle</string>
@@ -834,7 +834,7 @@
     <string name="d2_activation_needed">Kurulumu tamamlayın, ardından anahtarı açın</string>
     <string name="d2_install_failed">Yardımcı yükleyicisi açılamadı. Telefonu yeniden başlatıp tekrar deneyin.</string>
     <string name="d2_remove">Yardımcıyı kaldır</string>
-    <string name="d2_root_required">Root erişimini etkinleştirip RMGU’ya root izni verin, ardından tekrar deneyin.</string>
+    <string name="d2_root_required">Root erişimini etkinleştirip Root My Galaxy Lite’ya root izni verin, ardından tekrar deneyin.</string>
     <string name="d2_reboot">Telefonu yeniden başlat</string>
     <string name="d2_reboot_manual">Telefonun güç menüsünden yeniden başlatın. Yumuşak yeniden başlatma kurulumu tamamlamaz.</string>
     <string name="d2_commit_uncertain">Kurulumda değişiklik yapıldı ancak tamamlanamadı. Devam etmeden önce telefonu yeniden başlatın.</string>

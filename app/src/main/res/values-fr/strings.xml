@@ -829,7 +829,7 @@
     <string name="d2_setup_steps">L’accès root est nécessaire une seule fois pour préparer l’assistant. Redémarrez lorsque cela vous est demandé, puis revenez ici pour terminer la configuration.</string>
     <string name="d2_install_steps">Installez l’assistant fourni, puis redémarrez le téléphone pour terminer la configuration.</string>
     <string name="d2_prepare">Configurer l’assistant</string>
-    <string name="d2_prepare_confirm">Autoriser l’assistant signé à s’exécuter avec les privilèges système Android ? La configuration utilise le root pour modifier les certificats reconnus par Android. D’autres applications signées avec la même clé RMGU peuvent également obtenir ces privilèges. Redémarrez immédiatement lorsque cela vous est demandé.</string>
+    <string name="d2_prepare_confirm">Autoriser l’assistant signé à s’exécuter avec les privilèges système Android ? La configuration utilise le root pour modifier les certificats reconnus par Android. D’autres applications signées avec la même clé Root My Galaxy Lite peuvent également obtenir ces privilèges. Redémarrez immédiatement lorsque cela vous est demandé.</string>
     <string name="d2_remove_confirm">Supprimer l’assistant et les autorisations accordées lors de sa configuration ? L’accès root est nécessaire. Redémarrez ensuite le téléphone pour terminer la suppression.</string>
     <string name="d2_continue">Continuer</string>
     <string name="d2_install">Installer l’assistant</string>
@@ -839,7 +839,7 @@
     <string name="d2_activation_needed">Terminez la configuration, puis activez l’option</string>
     <string name="d2_install_failed">Impossible d’ouvrir l’installateur de l’assistant. Redémarrez le téléphone et réessayez.</string>
     <string name="d2_remove">Supprimer l’assistant</string>
-    <string name="d2_root_required">Activez le root et accordez l’accès root à RMGU, puis réessayez.</string>
+    <string name="d2_root_required">Activez le root et accordez l’accès root à Root My Galaxy Lite, puis réessayez.</string>
     <string name="d2_reboot">Redémarrer le téléphone</string>
     <string name="d2_reboot_manual">Redémarrez depuis le menu d’alimentation du téléphone. Un redémarrage logiciel ne terminera pas la configuration.</string>
     <string name="d2_commit_uncertain">La configuration a été modifiée, mais n’a pas pu se terminer. Redémarrez le téléphone avant de continuer.</string>

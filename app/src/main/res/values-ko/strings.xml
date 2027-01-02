@@ -819,7 +819,7 @@
     <string name="d2_setup_steps">도우미를 준비할 때 한 번 루트 권한이 필요합니다. 안내가 나오면 재부팅한 후 여기로 돌아와 설정을 완료하세요.</string>
     <string name="d2_install_steps">포함된 도우미를 설치한 후 휴대전화를 재부팅하여 설정을 완료하세요.</string>
     <string name="d2_prepare">도우미 설정</string>
-    <string name="d2_prepare_confirm">서명된 도우미가 Android 시스템 권한으로 실행되도록 허용하시겠습니까? 설정 시 루트 권한을 사용해 Android의 인증서 신뢰 설정을 변경합니다. 같은 RMGU 키로 서명된 다른 앱도 해당 권한을 얻을 수 있습니다. 안내가 나오면 즉시 재부팅하세요.</string>
+    <string name="d2_prepare_confirm">서명된 도우미가 Android 시스템 권한으로 실행되도록 허용하시겠습니까? 설정 시 루트 권한을 사용해 Android의 인증서 신뢰 설정을 변경합니다. 같은 Root My Galaxy Lite 키로 서명된 다른 앱도 해당 권한을 얻을 수 있습니다. 안내가 나오면 즉시 재부팅하세요.</string>
     <string name="d2_remove_confirm">도우미와 설정 시 부여한 권한을 제거하시겠습니까? 루트 권한이 필요합니다. 제거를 완료하려면 휴대전화를 재부팅하세요.</string>
     <string name="d2_continue">계속</string>
     <string name="d2_install">도우미 설치</string>
@@ -829,7 +829,7 @@
     <string name="d2_activation_needed">설정을 완료한 후 스위치를 켜세요</string>
     <string name="d2_install_failed">도우미 설치 프로그램을 열지 못했습니다. 휴대전화를 재부팅한 후 다시 시도하세요.</string>
     <string name="d2_remove">도우미 제거</string>
-    <string name="d2_root_required">루트를 활성화하고 RMGU에 루트 권한을 부여한 후 다시 시도하세요.</string>
+    <string name="d2_root_required">루트를 활성화하고 Root My Galaxy Lite에 루트 권한을 부여한 후 다시 시도하세요.</string>
     <string name="d2_reboot">휴대전화 재부팅</string>
     <string name="d2_reboot_manual">휴대전화의 전원 메뉴에서 재부팅하세요. 소프트 재부팅으로는 설정이 완료되지 않습니다.</string>
     <string name="d2_commit_uncertain">설정이 변경되었지만 완료되지 않았습니다. 계속하기 전에 휴대전화를 재부팅하세요.</string>

@@ -55,8 +55,10 @@ internal object AzhlCatalog {
         }
     }
 
-    fun load(context: Context): List<TargetProfile> =
-        context.assets.open("azhl/catalog.json").use { parse(it.readBytes()) }
+    // Root My Galaxy Lite is DirtyFrag-only: the GhostLock/AZHL bundle is
+    // not loaded and its payloads are not shipped. Returning no profiles
+    // keeps every AZHL/M3Q entry point unreachable on this app.
+    fun load(context: Context): List<TargetProfile> = emptyList()
 
     fun stage(context: Context, profile: TargetProfile, onProgress: (String) -> Unit): VerifiedPayloads {
         require(load(context).singleOrNull { it.flavor == profile.flavor } == profile) {

@@ -54,6 +54,13 @@ enum class KernelSuFlavor(
     /** The published manager URL tracks a channel instead of a version tag. */
     val rollingManagerRelease: Boolean = false,
     /**
+     * Direct manager ZIP/APK URL opened in the browser when this variant
+     * is not installed (nightly.link CI zip or a direct APK link). This is
+     * the works-first path: no release-asset name guessing, no GitHub 404
+     * from a version string with no matching asset.
+     */
+    val directManagerUrl: String = "",
+    /**
      * Whether this flavour's kernel can be told, at runtime, which APK is its manager.
      *
      * This is a property of the module rather than of the app's preference, so it is stated on the
@@ -77,6 +84,7 @@ enum class KernelSuFlavor(
         defaultManagerVersion = "3.3.1",
         defaultManagerAsset = "",
         summaryRes = R.string.flavor_kernelsu_summary,
+        directManagerUrl = "https://nightly.link/tiann/KernelSU/actions/runs/51957293983/manager.zip",
     ),
     KernelSuNext(
         id = "kernelsu-next",
@@ -87,6 +95,7 @@ enum class KernelSuFlavor(
         defaultManagerVersion = "3.4.2",
         defaultManagerAsset = "",
         summaryRes = R.string.flavor_kernelsu_next_summary,
+        directManagerUrl = "https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/51958879144/manager.zip",
     ),
     ReSukiSU(
         id = "resukisu",
@@ -99,6 +108,7 @@ enum class KernelSuFlavor(
         defaultManagerAsset = "",
         supportsDynamicManager = true,
         summaryRes = R.string.flavor_resukisu_summary,
+        directManagerUrl = "https://nightly.link/Baka-SU/BakaSU/actions/runs/51916724429/Manager-release.zip",
     ),
     KowSu(
         id = "kowsu",
@@ -109,6 +119,7 @@ enum class KernelSuFlavor(
         defaultManagerVersion = "3.3.0",
         defaultManagerAsset = "",
         summaryRes = R.string.flavor_kowsu_summary,
+        directManagerUrl = "https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip",
     ),
     SukiSu(
         id = "sukisu",
@@ -121,6 +132,7 @@ enum class KernelSuFlavor(
         buildsUrl = "https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci",
         rollingManagerRelease = true,
         summaryRes = R.string.flavor_sukisu_summary,
+        directManagerUrl = "https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35201-arm64-v8a-release.apk",
     ),
     ;
 
@@ -135,6 +147,7 @@ enum class KernelSuFlavor(
             flavor = this,
             version = defaultManagerVersion,
             url = when {
+                directManagerUrl.isNotEmpty() -> directManagerUrl
                 defaultManagerAsset.isNotEmpty() -> releaseAssetUrl(defaultManagerVersion, defaultManagerAsset)
                 buildsUrl.isNotEmpty() -> buildsUrl
                 else -> "https://github.com/$repository/actions"

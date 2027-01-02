@@ -8,7 +8,7 @@ import org.json.JSONArray
 
 internal data class DfStageOptions(val disableModules: Boolean, val wipeModules: Boolean, val protectImages: Boolean)
 
-/** Closed DirtyFrag payloads, with profiles bound to eligible S26 family devices at runtime. */
+/** Closed DirtyFrag payloads, with profiles bound to eligible SM-X130 devices at runtime. */
 internal object DfCatalog {
     const val SOURCE = "bundled-df"
     val route = ExploitRoutePolicy(attempts = 1, p0OffsetCache = false, prefersShellTransport = false)
@@ -143,29 +143,39 @@ internal object DfCatalog {
             ))
         }
         if (firmware == DfPort.x130Firmware) {
-            // Root My Galaxy Lite: SM-X130 BYL2 (gta11wifi). Only the diabl0w
-            // daemon rebuilt with the device-built android16-6.12 kernelsu.ko
-            // is offered (assets/df/ksud, hash-pinned in DF_KSUD_* above).
-            // The stock embedded module hard-freezes this tablet seconds
-            // after a successful DirtyFrag run, so no other flavour's daemon
-            // is exposed here. GhostLock remains a separate plan-B route.
-            val template = bundled.single {
-                it.firmware == DfPort.firmwares.getValue("bzig") && it.flavor == KernelSuFlavor.Default
-            }
+            // Root My Galaxy Lite (RGML): SM-X130 BYL2 (gta11wifi). One
+            // DirtyFrag profile per KernelSU flavour, each bound to its own
+            // daemon (and therefore its own embedded kernelsu.ko):
+            // - KernelSU: ksud-x130, the diabl0w daemon rebuilt in CI with
+            //   the device-built android16-6.12 kernelsu.ko embedded.
+            // - KernelSU-Next / BakaSU / KowSU / SukiSU Nova: that flavour's
+            //   bundled daemon from the AZHL asset set (hash-pinned in
+            //   df/catalog.json), each embedding its own flavour ko.
+            // The flavour the user selected is honoured end-to-end (profile,
+            // daemon, manager pairing, installed detection) instead of
+            // forcing one flavour and reporting the others not installed.
             val identity = JSONArray(listOf(firmware.model, firmware.device, firmware.incremental,
                 firmware.kernelRelease, firmware.sdk, firmware.abi, firmware.pageSize)).toString()
             val identityHash = MessageDigest.getInstance("SHA-256")
                 .digest(identity.toByteArray(Charsets.UTF_8)).toHex()
-            return listOf(template.copy(
-                profileId = "df-x130-$identityHash-kernelsu",
-                displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / diabl0w KernelSU (experimental, unverified)",
-                models = setOf(firmware.model),
-                kernelVersions = setOf(firmware.kernelRelease),
-                kernelSu = RemoteArtifact(DF_X130_KSUD_ASSET, DF_X130_KSUD_SIZE, sha256 = DF_X130_KSUD_SHA256),
-                kernelSuVersion = null,
-                firmware = firmware,
-                sourceLabel = "SM-X130 experimental DirtyFrag (Lite)",
-            ))
+            val templates = bundled.filter { it.firmware == DfPort.firmwares.getValue("bzig") }
+            return templates.map { template ->
+                val ksud = if (template.flavor == KernelSuFlavor.Default) {
+                    RemoteArtifact(DF_X130_KSUD_ASSET, DF_X130_KSUD_SIZE, sha256 = DF_X130_KSUD_SHA256)
+                } else {
+                    template.kernelSu
+                }
+                template.copy(
+                    profileId = "df-x130-$identityHash-${template.flavor.id}",
+                    displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / ${template.flavor.label} (experimental, unverified)",
+                    models = setOf(firmware.model),
+                    kernelVersions = setOf(firmware.kernelRelease),
+                    kernelSu = ksud,
+                    kernelSuVersion = if (template.flavor == KernelSuFlavor.Default) null else template.kernelSuVersion,
+                    firmware = firmware,
+                    sourceLabel = "SM-X130 experimental DirtyFrag (Lite)",
+                )
+            }
         }
         val expanded = if (bundled.any { it.firmware == firmware }) {
             bundled
@@ -177,12 +187,12 @@ internal object DfCatalog {
             val templates = bundled.filter { it.firmware == DfPort.firmwares.getValue("bzig") }
             bundled + templates.map { profile ->
                 profile.copy(
-                    profileId = "df-s26-$identityHash-${profile.flavor.id}",
+                    profileId = "df-lite-$identityHash-${profile.flavor.id}",
                     displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / ${profile.flavor.label}",
                     models = setOf(firmware.model),
                     kernelVersions = setOf(firmware.kernelRelease),
                     firmware = firmware,
-                    sourceLabel = "S26 family bundled payloads",
+                    sourceLabel = "Bundled payloads",
                 )
             }
         }

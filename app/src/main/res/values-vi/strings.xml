@@ -819,7 +819,7 @@
     <string name="d2_setup_steps">Cần quyền root một lần để chuẩn bị trợ lý. Khởi động lại khi được yêu cầu, rồi quay lại đây để hoàn tất thiết lập.</string>
     <string name="d2_install_steps">Cài trợ lý đi kèm rồi khởi động lại điện thoại để hoàn tất thiết lập.</string>
     <string name="d2_prepare">Thiết lập trợ lý</string>
-    <string name="d2_prepare_confirm">Cho phép trợ lý đã ký chạy với đặc quyền hệ thống Android? Quá trình thiết lập dùng root để cập nhật cấu hình tin cậy chứng chỉ của Android. Các ứng dụng khác được ký bằng cùng khóa RMGU cũng có thể có các đặc quyền này. Khởi động lại ngay khi được yêu cầu.</string>
+    <string name="d2_prepare_confirm">Cho phép trợ lý đã ký chạy với đặc quyền hệ thống Android? Quá trình thiết lập dùng root để cập nhật cấu hình tin cậy chứng chỉ của Android. Các ứng dụng khác được ký bằng cùng khóa Root My Galaxy Lite cũng có thể có các đặc quyền này. Khởi động lại ngay khi được yêu cầu.</string>
     <string name="d2_remove_confirm">Gỡ trợ lý và các quyền đã cấp khi thiết lập? Cần quyền root. Sau đó khởi động lại điện thoại để hoàn tất việc gỡ.</string>
     <string name="d2_continue">Tiếp tục</string>
     <string name="d2_install">Cài trợ lý</string>
@@ -829,7 +829,7 @@
     <string name="d2_activation_needed">Hoàn tất thiết lập rồi bật công tắc</string>
     <string name="d2_install_failed">Không mở được trình cài trợ lý. Khởi động lại điện thoại và thử lại.</string>
     <string name="d2_remove">Gỡ trợ lý</string>
-    <string name="d2_root_required">Bật root và cấp quyền root cho RMGU rồi thử lại.</string>
+    <string name="d2_root_required">Bật root và cấp quyền root cho Root My Galaxy Lite rồi thử lại.</string>
     <string name="d2_reboot">Khởi động lại điện thoại</string>
     <string name="d2_reboot_manual">Khởi động lại bằng menu nguồn của điện thoại. Khởi động lại mềm sẽ không hoàn tất thiết lập.</string>
     <string name="d2_commit_uncertain">Thiết lập đã thay đổi nhưng chưa hoàn tất. Khởi động lại điện thoại trước khi tiếp tục.</string>

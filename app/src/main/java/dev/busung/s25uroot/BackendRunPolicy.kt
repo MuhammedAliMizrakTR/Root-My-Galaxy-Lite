@@ -8,9 +8,7 @@ internal fun backendRunRefusal(
     loadedInThisBoot: KernelSuFlavor?,
     rootDetected: Boolean,
 ): String? = when {
-    profile.flavor != selected &&
-        !(DfPort.firmwareFor(snapshot) == DfPort.x130Firmware &&
-            profile.flavor == KernelSuFlavor.Default) ->
+    profile.flavor != selected ->
         "The payload contains ${profile.flavor.label}; ${selected.label} is selected. Choose a matching payload."
     !profile.matches(snapshot) ->
         "The payload does not match this model, firmware, kernel and architecture."

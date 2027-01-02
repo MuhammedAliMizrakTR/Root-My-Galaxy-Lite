@@ -20,12 +20,33 @@ Kapsam ve sınırlar (dürüst liste):
   One UI 8.0 / Android 16, kernel `6.12.23-android16-5-abX130XXS2BYL2-4k`
   (ekran görüntüsüyle teyitli), 4 KB page. Exact profile'a bağlanmış
   cihaza özel `kernelsu.ko` derlendi (DDK android16-6.12, receipt'li);
-  GhostLock sürüm testi kernel'in fix altında olduğunu gösterdi ve
-  **B planı** olarak duruyor.
-- Yöntem: mevcut **DirtyFrag (CVE-2026-43284)** backend'i, Xorpix köprü
-  `.ko`'su ve cihaza özel derlenmiş KernelSU `.ko`'su gömülü diabl0w
-  `ksud-x130` ile. **GhostLock/CVE-2026-43499 yalnızca B planıdır**;
-  SM-X130 profili ona bağlı değildir.
+  GhostLock/Shizuku yolları kaldırıldı.
+- Yöntem: mevcut **DirtyFrag (CVE-2026-43284)** backend'i. Her KernelSU
+  varyantı kendi daemon'ı ve gömülü `kernelsu.ko`'su ile gelir (bkz. tablo).
+  **GhostLock/AZHL ve Shizuku kaldırıldı** — uygulama DirtyFrag-only,
+  Shizuku'suz çalışır; SM-X130 profili yalnızca DirtyFrag'e bağlıdır.
+
+### Backends and manager apps (SM-X130 / RGML)
+
+Her varyant için ayrı driver/daemon çifti paketlenmiştir; seçili varyant
+uçtan uca (profil → daemon → manager eşleşmesi → kurulu tespiti) aynı
+varyantla çalışır. Varyant kurulu değilse aşağıdaki **ZIP linki tarayıcıda
+açılır ve indirme başlar** (içi manager APK; çıkarıp kur).
+
+| Backend | Driver / UAPI | Manager sources |
+|---|---|---|
+| KernelSU | `32778 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/51957293983/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/51957293983) |
+| KernelSU-Next | `33769 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/51958879144/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/51958879144) |
+| BakaSU | `35353 / 7` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/51916724429/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/51916724429) |
+| KowSU | `32805 / 7` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/50653182071) |
+| SukiSU Nova | `35204 / 7` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35201-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
+
+SM-X130'da KernelSU varyantı, cihaza özel derlenmiş `kernelsu.ko` gömülü
+diabl0w `ksud-x130` daemon'ını kullanır (`artifacts/sm-x130/`, receipt'li).
+Diğer varyantlar kendi paketli daemon'larıyla gelir. Helper APK'sı her
+release'te `RootMyGalaxyLiteHelper.apk` adıyla da bulunur; uygulama
+"Helper kur" dendiğinde önce son release helper'ını dener.
+
 - Bootloader kilitli kalır, Knox 0x0 korunur, boot/recovery/vbmeta'ya yazma
   yok, Odin flash yok. Yalnızca uygulama tarafı değişiklik.
 - Durum: **`Unverified candidate`** — donanım kanıtı olmadan

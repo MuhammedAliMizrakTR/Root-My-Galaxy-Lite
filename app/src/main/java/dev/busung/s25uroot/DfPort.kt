@@ -1,7 +1,7 @@
 package dev.busung.s25uroot
 
 /**
- * S26 family eligibility for the bundled Android 16 / Linux 6.12 DirtyFrag
+ * SM-X130 eligibility for the bundled Android 16 / Linux 6.12 DirtyFrag
  * helper. Model tiers pair with their Build.DEVICE codenames: SM-S942
  * (Snapdragon m1q / Exynos m1s), SM-S947 (m2q / m2s) and SM-S948 (m3q),
  * plus the Japanese carrier models. The Exynos tiers are candidates
@@ -119,10 +119,9 @@ internal object DfPort {
             firmware.kernelRelease, firmware.sdk, firmware.abi, firmware.pageSize))
 
     fun matches(snapshot: DeviceSnapshot): Boolean =
+        // Root My Galaxy Lite scope: SM-X130 (gta11wifi) BYL2 only.
         snapshot.manufacturer.equals("samsung", ignoreCase = true) && snapshot.machine == "aarch64" &&
-            !AzhlPort.identity.matches(snapshot) &&
-            (isFold7(snapshot) || isX130(snapshot) || supportsIdentity(snapshot.model, snapshot.device, snapshot.incremental,
-                snapshot.kernelRelease, snapshot.sdk, snapshot.abi, snapshot.pageSize))
+            isX130(snapshot)
 
     /** Bind every generated profile, cache and retry to the complete observed identity. */
     fun firmwareFor(snapshot: DeviceSnapshot): FirmwareRequirement? = when {
@@ -135,8 +134,7 @@ internal object DfPort {
 
     fun identityRefusal(snapshot: DeviceSnapshot): String? =
         if (matches(snapshot)) null else
-            "DirtyFrag requires a Samsung Galaxy S26 family device, the recorded Fold 7 candidate " +
-                "(SM-F966B/q7q/F966BXXSECZK2), or the SM-X130/gta11wifi BYL2 candidate " +
-                "(Root My Galaxy Lite), ARM64 with 4 KB pages, Android API 36 or newer, " +
-                "a non-empty firmware ID and a matching GKI kernel."
+            "Root My Galaxy Lite (RGML) requires SM-X130 (gta11wifi) on " +
+                "X130XXS2BYL2, kernel 6.12.23-android16-5-abX130XXS2BYL2-4k, " +
+                "ARM64 with 4 KB pages and Android API 36 or newer."
 }

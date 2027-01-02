@@ -234,25 +234,9 @@ class PayloadRepository(private val context: Context) {
         flavor: KernelSuFlavor = AppPreferences.kernelsuFlavor(context),
     ): TargetProfile {
         val catalog = loadTargets(snapshot)
-        // SM-X130 (Lite): only the diabl0w KernelSU DirtyFrag profile exists for
-        // this exact BYL2 identity (DfCatalog offers no other flavour's daemon
-        // here, because the generic embedded modules hard-freeze this tablet).
-        // A stored BakaSU/other selection must not turn the support check into
-        // "no payload for this kernel": resolve the one profile that exists.
-        val effectiveFlavor = if (DfPort.firmwareFor(snapshot) == DfPort.x130Firmware) {
-            if (flavor != KernelSuFlavor.Default) {
-                AppLog.warn(
-                    AppLogTags.CATALOG,
-                    "SM-X130: ignoring selected ${flavor.label} flavour; " +
-                        "resolving the diabl0w KernelSU profile instead.",
-                )
-            }
-            KernelSuFlavor.Default
-        } else {
-            flavor
-        }
-        val resolved = catalog.resolveFor(snapshot, effectiveFlavor)
-            ?: error(noProfileReason(snapshot, catalog, effectiveFlavor))
+        val resolved = catalog.resolveFor(snapshot, flavor)
+
+            ?: error(noProfileReason(snapshot, catalog, flavor))
         // This is the payload the run about to start will load, so its KernelSU version is the one the
         // manager rows offer from here on - recorded where the decision is made rather than re-derived
         // by each screen that needs it.

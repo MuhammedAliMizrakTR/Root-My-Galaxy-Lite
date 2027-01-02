@@ -134,13 +134,7 @@ fun List<TargetProfile>.resolveFor(
     snapshot: DeviceSnapshot,
     flavor: KernelSuFlavor = KernelSuFlavor.Default,
 ): TargetProfile? {
-    // Root My Galaxy Lite (SM-X130): only the diabl0w KernelSU DirtyFrag
-    // profile exists for the exact BYL2 identity, whatever flavour is
-    // stored. Resolving any other flavour here would misread the device
-    // as an AZHL/GhostLock device and demand Shizuku for a DirtyFrag run.
-    val effectiveFlavor =
-        if (DfPort.firmwareFor(snapshot) == DfPort.x130Firmware) KernelSuFlavor.Default else flavor
-    val preferred = filter { it.flavor == effectiveFlavor && it.matches(snapshot) }
+    val preferred = filter { it.flavor == flavor && it.matches(snapshot) }
     return preferred.firstOrNull { snapshot.kernelRelease in it.kernelVersions }
         ?: preferred.firstOrNull()
 }
