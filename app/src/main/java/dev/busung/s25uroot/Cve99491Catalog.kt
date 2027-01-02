@@ -91,10 +91,7 @@ internal object Cve99491Catalog {
     fun forKernel(release: String): RuntimeProfile? {
         // Root My Galaxy Lite is DirtyFrag-only; the CVE-2026-99491 route
         // is disabled and its payloads are not shipped.
-        if (true) return null
-        profiles.singleOrNull { it.release == release }?.let { return it }
-        val prebuilt = gkiPrebuilt(release) ?: return null
-        return profiles.firstOrNull { gkiPrebuilt(it.release) == prebuilt }
+        return null
     }
 
     fun profileFor(profile: TargetProfile): RuntimeProfile? {
