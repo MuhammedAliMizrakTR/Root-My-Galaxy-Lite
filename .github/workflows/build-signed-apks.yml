@@ -83,7 +83,19 @@ jobs:
         run: python3 tools/validate_sm_x130_profile.py
 
       - name: Build signed Lite release APK
-        run: ./gradlew :app:assembleRelease --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --no-daemon 2>&1 | tee /tmp/lite-build.log
+
+      - name: Dump Lite build log tail on failure
+        if: failure()
+        run: |
+          {
+            echo '## Lite build failure tail'
+            echo '```'
+            tail -c 12000 /tmp/lite-build.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify release signature matches keystore
         shell: bash
