@@ -964,7 +964,7 @@ private fun RootApp(
         val shellExploit = azhl || cve99491
         RunPlanDisplay(
             deviceLabel = device.model + " · " + device.kernelRelease,
-            backendLabel = kernelsuFlavor.label,
+            backendLabel = resolved?.flavor?.label ?: kernelsuFlavor.label,
             targetLabel = resolved?.let { it.displayName + " (" + it.profileId + ")" },
             sourceLabel = resolved?.sourceLabel?.takeIf(String::isNotBlank),
             unresolvedNote = if (resolved != null) null else when {
