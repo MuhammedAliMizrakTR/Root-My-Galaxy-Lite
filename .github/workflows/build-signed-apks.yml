@@ -90,12 +90,14 @@ jobs:
       - name: Dump Lite build log tail on failure
         if: failure()
         run: |
-          {
-            echo '## Lite build failure tail'
-            echo '```'
-            tail -c 12000 /tmp/lite-build.log || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=LiteLogLines::build log error lines:"
+          grep -inE "error:|e: |FAILED|aapt|Unresolved|not found|Caused by" /tmp/lite-build.log 2>/dev/null | head -40 | while IFS= read -r line; do
+            echo "::error title=LiteBuild::$line"
+          done
+          echo "::error title=LiteLogTail::last 25 lines:"
+          tail -n 25 /tmp/lite-build.log 2>/dev/null | while IFS= read -r line; do
+            echo "::error title=LiteTail::$line"
+          done
 
       - name: Verify release signature matches keystore
         shell: bash
