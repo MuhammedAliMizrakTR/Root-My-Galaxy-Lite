@@ -30,8 +30,8 @@ jobs:
     name: Build ${{ matrix.id }} kernelsu.ko (DDK android16-6.12)
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    fail-fast: false
     strategy:
+      fail-fast: false
       matrix:
         include:
           - id: bakasu
@@ -110,8 +110,8 @@ jobs:
     needs: build-ko
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    fail-fast: false
     strategy:
+      fail-fast: false
       matrix:
         include:
           - id: bakasu
