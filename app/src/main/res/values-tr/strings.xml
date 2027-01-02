@@ -854,7 +854,7 @@
     <string name="backend_choice_saved">Sonraki root denemesi için %1$s seçildi.</string>
     <string name="backend_choice_reboot">%1$s seçildi. Yeni arka ucu başlatmadan önce yeniden başlatın.</string>
     <string name="repo_no_selected_backend">%2$s için %1$s kullanılabilir bir yük yok.</string>
-    <string name="repo_x130_flavor_gated">SM-X130: %1$s için cihaza özel kernel modülü henüz derlenmedi; cihaz donmasını önlemek için burada devre dışı. SM-X130'da desteklenenler: KernelSU, KernelSU-Next, BakaSU, KowSU.</string>
+    <string name="repo_x130_flavor_gated">SM-X130: %1$s için cihaza özel kernel modülü henüz derlenmedi; cihaz donmasını önlemek için burada devre dışı. SM-X130\'da desteklenenler: KernelSU, KernelSU-Next, BakaSU, KowSU.</string>
     <string name="azhl_disable_ksu_modules_description">Yüklemeden önce mevcut modülleri devre dışı bırakır. Uyumlu modülleri seçilen yöneticide yeniden etkinleştirin. Arka uç değişikliği mevcut modülleri her zaman devre dışı bırakır.</string>
     <string name="azhl_settings_ksu_load_summary">root erişimini elde ederken her zaman seçili arka uç yükler.</string>
     <string name="azhl_partition_read_only_description">İlk root doğrulandıktan sonra boot, vbmeta ve ilgili bölümleri yeniden başlatmaya kadar salt okunur yapar. Etkinken imaj yazma araçları ve bazı yükleyiciler çalışmaz.</string>
