@@ -1,0 +1,14 @@
+{
+  "flavour": "ksunext",
+  "artifact": "ksud-ksunext-x130",
+  "sha256": "f8beef96eab872e5049a9fe56a501136f82fe8f12c8a607391ffcb573474b0a0",
+  "size": 4781240,
+  "targetKernel": "6.12.23-android16-5-abX130XXS2BYL2-4k",
+  "embeddedKo": "android16-6.12_kernelsu.ko",
+  "embeddedKoSha256": "540f9e7d8d2a6492463f8b61654b8751c37f36903632763d665ce31c7910b8e4",
+  "sourceRepo": "https://github.com/KernelSU-Next/KernelSU-Next.git",
+  "sourceRef": "dev",
+  "sourceCommit": "bed31573ba09744f887752f8bf120fcefb67f0b9",
+  "ddkImage": "ghcr.io/ylarod/ddk-min:android16-6.12-20260828",
+  "license": "GPL-2.0 (see flavour LICENSE)"
+}

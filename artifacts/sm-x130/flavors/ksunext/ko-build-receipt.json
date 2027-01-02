@@ -1,0 +1,13 @@
+{
+  "flavour": "ksunext",
+  "artifact": "android16-6.12_kernelsu.ko",
+  "sha256": "540f9e7d8d2a6492463f8b61654b8751c37f36903632763d665ce31c7910b8e4",
+  "size": 600072,
+  "vermagic": "6.12.76-4k SMP preempt mod_unload modversions aarch64",
+  "targetKernel": "6.12.23-android16-5-abX130XXS2BYL2-4k",
+  "sourceRepo": "https://github.com/KernelSU-Next/KernelSU-Next.git",
+  "sourceRef": "dev",
+  "sourceCommit": "bed31573ba09744f887752f8bf120fcefb67f0b9",
+  "ddkImage": "ghcr.io/ylarod/ddk-min:android16-6.12-20260828",
+  "license": "GPL-2.0 (see flavour LICENSE)"
+}

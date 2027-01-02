@@ -1,0 +1,14 @@
+{
+  "flavour": "bakasu",
+  "artifact": "ksud-bakasu-x130",
+  "sha256": "4a1079c6a7a0c22c34097886e32bc4384469cfa13435cc2b9ea155a79f3b177a",
+  "size": 4951960,
+  "targetKernel": "6.12.23-android16-5-abX130XXS2BYL2-4k",
+  "embeddedKo": "android16-6.12_kernelsu.ko",
+  "embeddedKoSha256": "f8ff2a8735b08bcddd05cbdfd50a2f120a9c8b55375150dabeccac2f01f67d21",
+  "sourceRepo": "https://github.com/Baka-SU/BakaSU.git",
+  "sourceRef": "main",
+  "sourceCommit": "fb554f32da6171611ef8f99350a593e752d17979",
+  "ddkImage": "ghcr.io/ylarod/ddk-min:android16-6.12-20260828",
+  "license": "GPL-2.0 (see flavour LICENSE)"
+}

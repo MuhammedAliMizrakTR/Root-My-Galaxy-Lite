@@ -1,7 +1,7 @@
 {
   "flavour": "kowsu",
   "artifact": "ksud-kowsu-x130",
-  "sha256": "93d0120abb75c0179cbf35ccf512b3e75f5343753c38835b4718ce180629df03",
+  "sha256": "20375faf8c12d13c19e144a8a7e3232a5eb0eb226bae6672f65b48bb8463b3ee",
   "size": 4344736,
   "targetKernel": "6.12.23-android16-5-abX130XXS2BYL2-4k",
   "embeddedKo": "android16-6.12_kernelsu.ko",

@@ -1,0 +1,13 @@
+{
+  "flavour": "bakasu",
+  "artifact": "android16-6.12_kernelsu.ko",
+  "sha256": "f8ff2a8735b08bcddd05cbdfd50a2f120a9c8b55375150dabeccac2f01f67d21",
+  "size": 555184,
+  "vermagic": "6.12.76-4k SMP preempt mod_unload modversions aarch64",
+  "targetKernel": "6.12.23-android16-5-abX130XXS2BYL2-4k",
+  "sourceRepo": "https://github.com/Baka-SU/BakaSU.git",
+  "sourceRef": "main",
+  "sourceCommit": "fb554f32da6171611ef8f99350a593e752d17979",
+  "ddkImage": "ghcr.io/ylarod/ddk-min:android16-6.12-20260828",
+  "license": "GPL-2.0 (see flavour LICENSE)"
+}
